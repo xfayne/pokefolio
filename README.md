@@ -250,6 +250,14 @@ and audited copy edits. Explicit sample views do not expose account copies.
 
 ## Compact purchase card rows
 
+New/Edit Purchase totals include one compact Estimated market value row, using
+current exact condition/edition/language/finish quotes in the transaction currency.
+The signed percentage is `(market − total including shipping) / total`; positive
+means market value exceeds cost. Missing quotes/FX withhold the complete estimate
+and percentage; zero or incomplete entered totals withhold the percentage.
+Public printing and reference FX caches are reused; no price or transaction data
+is stored by this preview.
+
 New and Edit Purchase share the owner-approved compact rows: equal-width and equal-height 16px inputs, full-card artwork, and an accessible `1st` checkbox alongside Condition. No transaction behavior changes.
 
 Binder displays removed Wishlist reservations as unavailable and allows unavailable

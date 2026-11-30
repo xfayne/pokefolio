@@ -776,3 +776,15 @@ The overview keeps three count tiles and shows one horizontal distribution by th
 Cost vs. Market now includes pending acquisitions and ranks catalog groups by net comparable market gain, not daily price movement. Both Cards and Overview share the copy comparison and row component, with dated FX, visible coverage and direct market-change sort navigation. Received-only concentration and highlights remain unchanged.
 
 Value Concentration is replaced by the shared Dashboard Top Holdings view (ten rows on Collection Overview; Dashboard remains unchanged). Your Highlights follows Cost vs. Market. Rankings are per received physical copy, as on Dashboard.
+
+## Purchase market comparison — 2026-11-30
+
+Owner approved a single Estimated market value row under Total in the shared
+New/Edit Purchase form, with signed percentage beside the estimate. It uses
+current condition/edition/language/finish quotes and existing reference FX in
+the transaction currency. Percentage is `(market − total including shipping) /
+total`: green positive, amber negative. Partial/unavailable pricing or FX hides
+the full estimate/percentage; zero or invalid totals hide the percentage.
+Physical duplicates are counted individually in both per-card and lot modes.
+Queries reuse the public printing cache; sample forms make no market requests.
+No persistence, financial allocation, acquisition-date or migration changes.

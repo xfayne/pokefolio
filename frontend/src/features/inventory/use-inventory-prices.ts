@@ -3,14 +3,13 @@ import { publicPriceClient } from '@/services/public-price-client';
 import { catalogCards } from '@/features/catalog/catalog';
 import { fetchMarketQuotes } from '@/features/catalog/market-prices';
 import { catalogIdentity } from '@/domain/inventory';
-import type { CardCopy } from '@/domain/schema';
+import type { CardCopy, CatalogRef } from '@/domain/schema';
 
 export function useInventoryPrices(
   copies: readonly CardCopy[],
   enabled: boolean,
 ) {
-  const unique = new Map(
-    copies
+  return usePrintingPrices(copies
       .filter(
         (c) =>
           c.disposition === 'held' &&
@@ -19,8 +18,12 @@ export function useInventoryPrices(
           c.catalog.edition !== 'unknown' &&
           c.catalog.finish.status === 'known',
       )
-      .map((c) => [catalogIdentity(c.catalog), c.catalog]),
-  );
+      .map((c) => c.catalog), enabled);
+}
+
+/** Public printing cache shared by inventory and unsaved purchase drafts. */
+export function usePrintingPrices(references: readonly CatalogRef[], enabled: boolean) {
+  const unique = new Map(references.map(reference => [catalogIdentity(reference), reference]));
   const queries = useQueries(
     {
       queries: [...unique].flatMap(([identity, reference]) => {

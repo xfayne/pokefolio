@@ -11,11 +11,13 @@ import { PokemonArt } from '@/components/ui/pokemon-art';
 import { conditionSchema, currencySchema, type Money } from '@/domain/schema';
 import { previewPurchaseDraft, type PurchaseDraft } from '@/domain/purchase-draft';
 import type { InventoryCatalogCard } from '@/domain/inventory';
+import { PurchaseMarketRow } from './purchase-market-row';
 
-export function NewPurchaseForm({ draft, catalog, onChange, onSave, onAddCard, onSale, editing = false, currencyChosen = true, onCurrencyChosen }: {
+export function NewPurchaseForm({ draft, catalog, onChange, onSave, onAddCard, onSale, editing = false, currencyChosen = true, onCurrencyChosen, livePrices = false }: {
   onSale?: () => void; editing?: boolean; draft: PurchaseDraft; catalog: readonly InventoryCatalogCard[]; onChange: (draft: PurchaseDraft) => void;
   onSave?: () => Promise<void>; onAddCard?: () => void;
   currencyChosen?: boolean; onCurrencyChosen?: () => void;
+  livePrices?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [shipmentOpen, setShipmentOpen] = useState(false);
@@ -87,7 +89,7 @@ export function NewPurchaseForm({ draft, catalog, onChange, onSave, onAddCard, o
         </li>; })}</ul>
       </Card>
       <Card className="new-purchase-shipping"><div><h2>{t('newPurchase.shipping')}</h2><p>{preview.range ? preview.range.min === preview.range.max ? t('newPurchase.split', { amount: money({ currency: draft.currency, minor: preview.range.min }) }) : t('newPurchase.splitRounded', { min: money({ currency: draft.currency, minor: preview.range.min }), max: money({ currency: draft.currency, minor: preview.range.max }) }) : t('newPurchase.splitEmpty')}</p></div>{amountInput('shipping', t('newPurchase.shipping'), draft.shipping, shipping => change({ ...draft, shipping }))}</Card>
-      <Card className="new-purchase-totals" aria-label={t('purchaseDetails.breakdown')}><dl><div><dt>{t('newPurchase.cards')}</dt><dd><bdi>{preview.subtotal ? money(preview.subtotal) : '—'}</bdi></dd></div><div><dt>{t('newPurchase.total')}</dt><dd><bdi>{preview.total ? money(preview.total) : '—'}</bdi></dd></div></dl></Card>
+      <Card className="new-purchase-totals" aria-label={t('purchaseDetails.breakdown')}><dl><div><dt>{t('newPurchase.cards')}</dt><dd><bdi>{preview.subtotal ? money(preview.subtotal) : '—'}</bdi></dd></div><div className="new-purchase-grand-total"><dt>{t('newPurchase.total')}</dt><dd><bdi>{preview.total ? money(preview.total) : '—'}</bdi></dd></div><PurchaseMarketRow draft={draft} total={currencyChosen ? preview.total : null} enabled={livePrices && currencyChosen} money={money} /></dl></Card>
       <Card className="new-purchase-shipment"><h2><DisclosureButton open={shipmentOpen} contentId={`${id}-shipment`} onClick={() => setShipmentOpen(v => !v)}><span>{t('newPurchase.shipment')} <span className="font-normal">{t('newPurchase.optional')}</span></span><LuChevronDown aria-hidden className={`size-4 transition-transform ${shipmentOpen ? 'rotate-180' : ''}`} /></DisclosureButton></h2>
         <DisclosureContent id={`${id}-shipment`} open={shipmentOpen}><div className="new-purchase-shipment-fields"><label className="new-purchase-field"><span>{t('newPurchase.carrier')}</span><Input className="new-purchase-input" aria-label={t('newPurchase.carrier')} maxLength={200} value={draft.carrier} onChange={e => change({ ...draft, carrier: e.target.value })} /></label><label className="new-purchase-field"><span>{t('newPurchase.tracking')}</span><Input className="new-purchase-input" aria-label={t('newPurchase.tracking')} maxLength={100} value={draft.trackingNumber} onChange={e => change({ ...draft, trackingNumber: e.target.value })} /></label></div></DisclosureContent>
       </Card>
