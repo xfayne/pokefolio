@@ -8,6 +8,14 @@ export const copyQuoteSchema = z.strictObject({
   observedAt: z.iso.datetime(), source: z.string().trim().min(1).max(200),
 });
 export type CopyQuote = z.infer<typeof copyQuoteSchema>;
+
+export function matchingQuote(quotes: readonly CopyQuote[], reference: CopyQuote['catalog'], condition: CopyQuote['condition']) {
+  const matches = quotes.filter(quote => quote.condition === condition && catalogIdentity(quote.catalog) === catalogIdentity(reference));
+  const latest = Math.max(...matches.map(quote => Date.parse(quote.observedAt)));
+  const rows = matches.filter(quote => Date.parse(quote.observedAt) === latest);
+  const first = rows[0];
+  return first && rows.every(row => row.money.currency === first.money.currency && row.money.minor === first.money.minor) ? first : null;
+}
 export type InventoryCatalogCard = Readonly<{ id: string; name: string; setName: string; number: string; imageUrl: string }>;
 export type CopyView = Readonly<{ copy: CardCopy; paid: CardCopy['cardCost']; basis: Metric; market: Metric }>;
 export type InventoryGroup = Readonly<{

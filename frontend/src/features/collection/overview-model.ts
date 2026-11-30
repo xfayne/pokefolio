@@ -1,4 +1,4 @@
-import { catalogIdentity, selectInventory, type CopyQuote, type InventoryCatalogCard } from '@/domain/inventory';
+import { matchingQuote, selectInventory, type CopyQuote, type InventoryCatalogCard } from '@/domain/inventory';
 import { referenceConverter, type FxRow } from '@/domain/performance';
 import { compareCopyToMarket, summarizeMarketChange, type MarketChange } from '../inventory/market-change';
 import { safeInteger } from '@/domain/money';
@@ -14,14 +14,6 @@ export function remainingWishes(copies: readonly CardCopy[], wishes: readonly st
   const acquired = new Set(currentCopies(copies).flatMap(copy =>
     copy.catalog.kind === 'identified' && ['received', 'pending'].includes(copy.possession) ? [copy.catalog.cardId] : []));
   return [...new Set(wishes)].filter(id => !acquired.has(id));
-}
-
-export function matchingQuote(quotes: readonly CopyQuote[], reference: CopyQuote['catalog'], condition: Condition) {
-  const matches = quotes.filter(quote => quote.condition === condition && catalogIdentity(quote.catalog) === catalogIdentity(reference));
-  const latest = Math.max(...matches.map(quote => Date.parse(quote.observedAt)));
-  const rows = matches.filter(quote => Date.parse(quote.observedAt) === latest);
-  const first = rows[0];
-  return first && rows.every(row => row.money.currency === first.money.currency && row.money.minor === first.money.minor) ? first : null;
 }
 
 export function selectWishlistBudget(ids: readonly string[], quotes: readonly CopyQuote[], condition: Condition, convert: (money: Money) => number | null) {

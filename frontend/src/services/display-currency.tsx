@@ -57,6 +57,7 @@ async function loadRates(signal: AbortSignal) {
 type Display = {
   currency: Currency;
   convert: (minor: number, from: Currency) => number | null;
+  convertTo: (minor: number, from: Currency, to: Currency) => number | null;
   setCurrency: (value: Currency) => Promise<void>;
   date: string | null;
   failed: boolean;
@@ -115,6 +116,8 @@ export function DisplayCurrencyProvider({ children }: { children: ReactNode }) {
         currency,
         convert: (minor, from) =>
           convertDisplay(minor, from, currency, fx.data?.rates ?? { USD: 1 }),
+        convertTo: (minor, from, to) =>
+          convertDisplay(minor, from, to, fx.data?.rates ?? { USD: 1 }),
         setCurrency,
         date: fx.data?.date ?? null,
         failed: fx.isError || pref.isError,

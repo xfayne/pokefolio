@@ -1,5 +1,6 @@
 export const newPurchaseTranslations = {
   en: {
+    marketValue: 'Estimated market value', marketComparison: 'Market value compared with the total including shipping. Positive means market value is higher than your cost.', marketCoverage: 'Market value unavailable: prices or currency conversion available for {{priced}} of {{count}} copies.',
     editTitle: 'Edit purchase', saveChanges: 'Save changes', listingUrl: 'Listing URL (optional)', itemReference: 'Order / reference (optional)', urlError: 'Enter an http or https URL.', title: 'New transaction', purchase: 'Purchase', sale: 'Sale', date: 'Date', source: 'Source', seller: 'Seller', currency: 'Currency',
     cards: 'Cards', perCopy: 'Per-card costs', lot: 'Total / lot', lotTotal: 'Card / lot total', add: 'Add card', remove: 'Remove copy', condition: 'Condition', firstEdition: 'First Edition', cost: 'Card cost', shipping: 'Shipping cost',
     split: 'Split equally: {{amount}} per copy', splitRounded: 'Split equally: {{min}}–{{max}} per copy (rounded)', splitEmpty: 'Add cards to calculate shipping', total: 'Total',
@@ -12,6 +13,7 @@ export const newPurchaseTranslations = {
     demoSaved: 'Demo purchase saved for this session.',
   },
   he: {
+    marketValue: 'שווי שוק מוערך', marketComparison: 'שווי השוק ביחס למחיר הכולל משלוח. אחוז חיובי מציין שהשווי גבוה מהעלות שלך.', marketCoverage: 'שווי השוק אינו זמין: מחיר ושער המרה זמינים ל־{{priced}} מתוך {{count}} עותקים.',
     editTitle: 'עריכת רכישה', saveChanges: 'שמירת שינויים', listingUrl: 'קישור למודעה (לא חובה)', itemReference: 'מספר הזמנה / אסמכתה (לא חובה)', urlError: 'יש להזין קישור http או https.', title: 'עסקה חדשה', purchase: 'רכישה', sale: 'מכירה', date: 'תאריך', source: 'מקור', seller: 'מוכר', currency: 'מטבע',
     cards: 'קלפים', perCopy: 'מחיר לכל קלף', lot: 'סכום כולל / לוט', lotTotal: 'סכום הקלפים / הלוט', add: 'הוספת קלף', remove: 'הסרת עותק', condition: 'מצב', firstEdition: 'מהדורה ראשונה', cost: 'מחיר הקלף', shipping: 'עלות משלוח',
     split: 'חלוקה שווה: {{amount}} לעותק', splitRounded: 'חלוקה שווה: {{min}}–{{max}} לעותק (לאחר עיגול)', splitEmpty: 'יש להוסיף קלפים לחישוב המשלוח', total: 'סך הכול',

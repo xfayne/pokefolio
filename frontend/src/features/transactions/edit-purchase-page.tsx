@@ -62,7 +62,7 @@ function Editor({initial,imported,initialCurrencyChosen,account}: {
   const prepared = useRef<{key:string;command:PortfolioCommit|null}|null>(null);
   return <>
     <NewPurchaseForm
-      editing draft={draft} catalog={catalogCards} onChange={setDraft}
+      editing livePrices draft={draft} catalog={catalogCards} onChange={setDraft}
       onAddCard={() => setPicking(true)}
       currencyChosen={currencyChosen}
       {...(imported ? {onCurrencyChosen:() => setCurrencyChosen(true)} : {})}
