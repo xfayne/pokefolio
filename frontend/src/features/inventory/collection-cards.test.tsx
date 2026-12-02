@@ -153,3 +153,22 @@ it('sorts market changes in either direction using comparable physical copies, i
   expect(names()[0]).toContain('Gengar');
   expect(names()[2]).toContain('Snorlax');
 });
+
+it('shows recorded-cost changes for pending imported cards without an extra cost label', () => {
+  const original=data();
+  const copies:InventoryData['copies']=original.copies.filter(copy=>copy.id==='gengar-pending').map(copy=>({...copy,
+    taxCost:{status:'unknown',reason:'Not separately recorded'},feeCost:{status:'unknown',reason:'Not separately recorded'}}));
+  render(<CollectionCards data={{...original,copies}} initialSort="marketChangeDesc"/>);
+  const row=screen.getByRole('button',{name:/^Card details: Gengar/});
+  expect(row).toHaveTextContent('+$12');
+  expect(row).toHaveTextContent('+40%');
+  expect(row).toHaveTextContent('Cost $30 · Market value $42');
+  expect(row).not.toHaveTextContent(/Unknown cost|Partial|Estimated/);
+});
+
+it('does not label a missing market price as an unknown cost', () => {
+  const original=data();
+  render(<CollectionCards data={{...original,quotes:[],copies:[original.copies[0]!]}} initialSort="marketChangeDesc"/>);
+  expect(screen.getByRole('button',{name:/^Card details: Charizard/})).toHaveTextContent('Unpriced');
+  expect(screen.queryByText('Unknown cost')).not.toBeInTheDocument();
+});

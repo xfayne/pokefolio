@@ -42,7 +42,7 @@ describe('Collection overview projections', () => {
     expect(selectWishlistBudget(['neo2-13'],quotes,'LP',convert).minor).toBeNull();
     expect(selectWishlistBudget(['neo2-13'],[quote('neo2-13',100)],'LP',()=>null).covered).toBe(0);
   });
-  it('ranks received physical holdings and compares only complete costs', () => {
+  it('ranks received physical holdings and requires a recorded card cost', () => {
     const result = selectCollectionOverview(input());
     expect(result.total).toBe(54500);
     expect(result.top.map(holding=>[holding.copy.id,holding.market])).toEqual([['charizard-a',26000],['charizard-b',22000],['gengar-a',6500]]);
@@ -74,7 +74,7 @@ describe('Collection overview projections', () => {
     expect(result.below[0]!.gain).toBe(-8000);
     expect(result.above.find(holding=>holding.copy.id==='charizard-b')!.roi).toBeNull();
     data.copies = data.copies.map(copy=>copy.id==='charizard-a' ? {...copy,shippingCost:{status:'unknown',reason:'Not recorded'}} : copy);
-    expect(selectCollectionOverview(data).holdings.find(holding=>holding.copy.id==='charizard-a')!.gain).toBeNull();
+    expect(selectCollectionOverview(data).holdings.find(holding=>holding.copy.id==='charizard-a')!.gain).toBe(-8000);
   });
 });
 

@@ -286,8 +286,8 @@ received/pending cards without changing membership or priority. The estimate buy
 one of each remaining catalog card and excludes shipping, taxes and fees. Partial
 price/FX coverage is explicit; unavailable prices never become zero.
 
-The screen also compares received-copy market values with complete acquisition
-costs (dated FX), shows value concentration by catalog card, and lets the owner
+The screen also compares received/pending-copy market values with recorded
+acquisition costs (dated FX), shows top holdings, and lets the owner
 feature up to five received cards. Highlights are stored separately under
 `users/{uid}/preferences/collection`; collection/transaction/Binder data is unchanged.
 The sample route `#/collection/overview?inventory=sample` uses synthetic prices and
@@ -295,6 +295,12 @@ in-memory highlights only. See [Overview contracts](docs/COLLECTION_OVERVIEW.md)
 
 Collection Overview uses three compact count tiles and a single proportional breakdown that switches between quantity and market value. The latter includes pending-copy quotes and a fixed-LP estimate for remaining wishes, with explicit price coverage.
 
-Cost vs. Market includes received and pending copies with comparable costs and market quotes. Top Gainers/Losers and Cards market-change sorting share the group comparison calculation and compact card row; incomplete amounts remain unknown or visibly partial.
+Cost vs. Market includes received and pending copies with comparable costs and market quotes. Top Gainers/Losers and Cards market-change sorting share the group comparison calculation and compact card row.
+
+Collection Market change compares the recorded card price plus known ancillary
+costs, including imported purchases with unrecorded taxes or fees. It adds no
+partial-cost label. Full financial P/L still requires complete cost evidence;
+original cost records and dated FX requirements are preserved. Unknown card
+prices remain unavailable and partially priced groups retain coverage counts.
 
 Collection Overview places Your Highlights after Cost vs. Market and uses the Dashboard's shared Top Holdings component with up to ten priced received physical copies.

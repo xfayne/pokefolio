@@ -788,3 +788,15 @@ the full estimate/percentage; zero or invalid totals hide the percentage.
 Physical duplicates are counted individually in both per-card and lot modes.
 Queries reuse the public printing cache; sample forms make no market requests.
 No persistence, financial allocation, acquisition-date or migration changes.
+
+## Collection recorded-cost comparison — 2026-12-02
+
+The owner reported a priced pending card displaying Unknown cost in Market
+change. Imported copies retain unknown tax/fee evidence, so the complete financial
+basis requirement suppressed otherwise known acquisition prices. Collection
+Cards and Overview now compare the recorded card price plus all known shipping,
+tax and fee costs. The owner explicitly declined an additional partial-cost
+marker. Unknown/unallocated card prices remain unavailable; missing market
+quotes, historical dates and FX have distinct labels. Exact variant matching,
+dated acquisition FX and full financial P/L evidence requirements are preserved.
+This is a read-only comparison fix, with no migration or cost-record changes.
