@@ -4,6 +4,13 @@ _Last updated: 2026-11-19 — independent Production Firebase/API provisioned; s
 
 ## Source of truth
 
+Owner instruction (2026-12-02): never change calculation methods or financial
+semantics without explicit approval of that specific change. Bug fixes must
+restore agreed behavior, not replace historical FX with current FX or introduce
+unapproved date/cost fallbacks. See AGENTS.md. Missing imported acquisition dates
+must be repaired at the data source through the approved backup/verification
+process; existing known copy dates must be preserved.
+
 - New repository: https://github.com/xfayne/pokefolio
 - Legacy production repository: https://github.com/xfayne/pokemon-vintage-binder
 - Roadmap: https://github.com/xfayne/pokefolio/issues
