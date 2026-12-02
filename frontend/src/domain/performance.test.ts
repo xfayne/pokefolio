@@ -20,7 +20,7 @@ it('keeps unknown cost, missing condition/edition and lot allocations outside ma
  const noPrice={...current,id:'no-grade',condition:unknown};
  const lot={...current,id:'lot',cardCost:{status:'unallocated' as const,lotId:'lot-one'}};
  const result=selectPerformance(input([current,noCost,noPrice,lot]));
- expect(result.value).toMatchObject({minor:6000,covered:3,total:4});expect(result.knownCost).toMatchObject({minor:2200,covered:2,total:4});
+ expect(result.value).toMatchObject({minor:6000,covered:3,total:4});expect(result.knownCost).toMatchObject({minor:2400,covered:4,total:4});
  expect(result.unrealized).toMatchObject({minor:900,covered:1,total:4});
  expect(result.roi).toBeCloseTo(900/1100*100);
  const unavailable=selectPerformance({...input([current]),prices:[]});expect(unavailable.value.minor).toBeNull();expect(unavailable.unrealized.minor).toBeNull();
@@ -100,4 +100,18 @@ it('keeps sale proceeds available while the frozen cost basis and realized profi
  expect(result.soldCostBasis).toMatchObject({minor:null,covered:0,total:1});
  expect(result.realized).toMatchObject({minor:null,covered:0,total:1});
  expect(result.saleEvents).toMatchObject([{date:'2026-11-21',profit:{status:'unavailable'}}]);
+});
+
+it('includes recorded imported costs without relaxing profit basis or historical FX',()=>{
+ const imported={...current,taxCost:unknown,feeCost:unknown};
+ const pending={...imported,id:'pending-cost',possession:'pending' as const};
+ const result=selectPerformance(input([imported,pending]));
+ expect(result.knownCost).toMatchObject({minor:1100,total:1,estimated:true});
+ expect(result.unrealized.minor).toBeNull();
+ expect(result.roi).toBeNull();
+ const euro={...imported,cardCost:{evidenceRef:'purchase',status:'exact' as const,value:{currency:'EUR' as const,minor:1000}},shippingCost:unknown};
+ const fx=[{date:'2026-11-20',quote:'EUR' as const,rate:0.5},{date:'2026-11-21',quote:'EUR' as const,rate:1}];
+ const dated={...euro,acquiredOn:known('2026-11-20')};
+ expect(selectPerformance({...input([dated]),fx}).knownCost.minor).toBe(2000);
+ expect(selectPerformance({...input([{...euro,acquiredOn:unknown}]),fx}).knownCost.minor).toBeNull();
 });

@@ -7,13 +7,14 @@ import {resolveMarketProduct} from '@/features/catalog/market-prices';
 import {useDemoTransactionData} from '@/features/transactions/demo-data';
 import {useDemoPortfolio} from '@/features/transactions/demo-context';
 import {cardCopySchema,type CardCopy,type Currency} from '@/domain/schema';
-import {catalogIdentity} from '@/domain/inventory';
+import {catalogIdentity,matchingQuote} from '@/domain/inventory';
 import {selectPerformance,type PriceSeries,type FxRow} from '@/domain/performance';
 import type {PortfolioRecord} from '@/domain/persistence';
 import {useHistoricalFx} from '@/services/historical-fx';
 import {usePortfolioAudit} from '@/services/portfolio-audit';
 import {publicPriceClient} from '@/services/public-price-client';
 import {selectMarketVariant,useMarketHistory} from '@/services/market-history';
+import {useInventoryPrices} from '@/features/inventory/use-inventory-prices';
 import {useDisplayCurrency} from '@/services/display-currency';
 
 export function useDashboard(month:string){
@@ -40,6 +41,7 @@ export function useDashboard(month:string){
  }}))},publicPriceClient);
  const products=new Map(ids.map((id,i)=>[id,productQueries[i]?.data?.productId]));
  const market=useMarketHistory(preview?undefined:account.owner,[...new Set([...products.values()].filter((p):p is string=>!!p))],'1y');
+ const currentPrices=useInventoryPrices(copies.filter(c=>c.possession==='received'),!preview&&!!account.owner);
  const dates=[...new Set([...copies.flatMap(c=>c.acquiredOn.status==='known'?[c.acquiredOn.value]:[]),...records.flatMap(e=>e.collection==='transactions'?typeof e.record.transactionOn==='string'?[e.record.transactionOn]:e.record.transactionOn.status==='known'?[e.record.transactionOn.value]:[]:[])])];
  const needsFx=currency!=='USD'||records.some(e=>e.collection==='transactions'&&e.record.currency!=='USD')||copies.some(c=>[c.cardCost,c.shippingCost,c.taxCost,c.feeCost].some(v=>(v.status==='exact'||v.status==='estimated')&&v.value.currency!=='USD'));
  const fx=useHistoricalFx(dates,today,!preview&&!!account.owner&&records.length>0&&needsFx);
@@ -51,19 +53,20 @@ export function useDashboard(month:string){
   if(preview){series.set(key,sampleSeries(copy,today));continue;}
   const id=products.get(copy.catalog.cardId),result=market.results.find(r=>r.productId===id);
   const variant=result?selectMarketVariant(result,copy.catalog,copy.condition.value):null;
-  if(!result||!variant)continue;
-  series.set(key,{catalog:copy.catalog,condition:copy.condition.value,currency:variant.currency,current:variant.current!==null&&variant.observedAt?{minor:variant.current,observedAt:variant.observedAt}:null,history:variant.history,source:result.data!.source,stale:result.cache==='stale'});
+  const quote=matchingQuote(currentPrices.quotes,copy.catalog,copy.condition.value);
+  if(!quote&&!variant)continue;
+  series.set(key,{catalog:copy.catalog,condition:copy.condition.value,currency:'USD',current:quote?{minor:quote.money.minor,observedAt:quote.observedAt}:null,history:variant?.history??[],source:quote?.source??result!.data!.source,stale:false});
  }
- const loading=!preview&&(account.loading||!!account.owner&&(audit.isPending||productQueries.some(q=>q.isPending)||market.loading||fx.loading));
+ const loading=!preview&&(account.loading||!!account.owner&&(audit.isPending||productQueries.some(q=>q.isPending)||currentPrices.loading||fx.loading));
  const portfolioError=preview?null:account.error;
  let result:ReturnType<typeof selectPerformance>|null=null,error:unknown=portfolioError;
  try {if(!loading&&!portfolioError)result=selectPerformance({owner:preview?demo.history.ownerUid:account.owner??'disconnected',records,catalog:catalogCards,prices:[...series.values()],fx:preview?sampleFx(today):fx.rows,currency,asOf,month});}
  catch(e){error=e;}
  return {result,currency,preview,owner:account.owner,loading,error,
-  priceFailure:!preview&&(market.failed||productQueries.some(q=>q.isError)||market.results.some(r=>r.cache!=='fresh')),
-  historyFailure:!preview&&(audit.isError||audit.data?.truncated===true),fxFailure:fx.failed,
+  priceFailure:!preview&&currentPrices.failed,
+  historyFailure:!preview&&(audit.isError||audit.data?.truncated===true||market.failed||market.results.some(r=>r.cache!=='fresh')),fxFailure:fx.failed,
   sourceDate:[...series.values()].flatMap(s=>s.current?[s.current.observedAt.slice(0,10)]:[]).sort()[0]??null,
-  retry:async()=>{await Promise.all([market.retry(),fx.retry(),...productQueries.filter(q=>q.isError).map(q=>q.refetch()),...(account.owner?[privateClient.invalidateQueries({queryKey:['portfolio',account.owner]})]:[])]);},
+  retry:async()=>{await Promise.all([currentPrices.retry(),market.retry(),fx.retry(),...productQueries.filter(q=>q.isError).map(q=>q.refetch()),...(account.owner?[privateClient.invalidateQueries({queryKey:['portfolio',account.owner]})]:[])]);},
  };
 }
 function sampleSeries(copy:CardCopy,today:string):PriceSeries {
