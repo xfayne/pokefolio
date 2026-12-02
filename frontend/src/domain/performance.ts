@@ -52,6 +52,16 @@ export function acquisitionBasis(costs:readonly Cost[],date:string|null,currency
  const converted=convert(native,currency,date);
  return converted.status==='unavailable'?converted:{...converted,status:native.status==='estimated'?'estimated':converted.status};
 }
+/** Recorded-cost display only; incomplete acquisition basis still excludes P/L. */
+export function recordedAcquisitionCost(copy:CardCopy,currency:Currency,convert:ReturnType<typeof referenceConverter>):Metric {
+ const costs=copyCosts(copy),known=costs.filter(c=>c.status==='exact'||c.status==='estimated');
+ const first=known[0];
+ if(!first)return unavailable('No recorded acquisition costs');
+ const native=costBasis(known,first.value.currency);
+ if(native.status==='unavailable')return native;
+ const converted=convert(native,currency,copy.acquiredOn.status==='known'?copy.acquiredOn.value:null);
+ return converted.status==='unavailable'?converted:{...converted,status:known.length<costs.length||native.status==='estimated'?'estimated':converted.status};
+}
 export function selectSaleFigures(
  sales:readonly Sale[],saleLines:readonly SaleLine[],copies:readonly CardCopy[],
  currency:Currency,convert:ReturnType<typeof referenceConverter>,
@@ -139,7 +149,7 @@ export function selectPerformance(input:PerformanceInput) {
  };
  const held=copies.filter(c=>c.possession==='received'&&c.disposition==='held');
  const holdings=held.map(copy=>({copy,market:quote(copy,today,true),basis:basis(copy),stale:series(copy)?.stale??false}));
- const value=sum(holdings.map(h=>h.market),currency),knownCost=sum(holdings.map(h=>h.basis),currency);
+ const value=sum(holdings.map(h=>h.market),currency),knownCost=sum(held.map(copy=>recordedAcquisitionCost(copy,currency,convert)),currency);
  const unrealized=sum(holdings.map(h=>subtract(h.market,h.basis)),currency);
  const matchedBasis=sum(holdings.filter(h=>h.market.status!=='unavailable'&&h.basis.status!=='unavailable').map(h=>h.basis),currency);
  const roi=matchedBasis.minor&&unrealized.minor!==null?unrealized.minor/matchedBasis.minor*100:null;
