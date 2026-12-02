@@ -1,6 +1,6 @@
 import { matchingQuote, selectInventory, type CopyQuote, type InventoryCatalogCard } from '@/domain/inventory';
 import { referenceConverter, type FxRow } from '@/domain/performance';
-import { compareCopyToMarket, summarizeMarketChange, type MarketChange } from '../inventory/market-change';
+import { compareCopyToMarket, summarizeMarketChange, type CopyComparison, type MarketChange } from '../inventory/market-change';
 import { safeInteger } from '@/domain/money';
 import type { CardCopy, Condition, Currency, Money } from '@/domain/schema';
 import { catalogMarketReference } from '@/features/catalog/catalog';
@@ -28,7 +28,7 @@ export function selectWishlistBudget(ids: readonly string[], quotes: readonly Co
   };
 }
 
-export type Holding = { copy: CardCopy; card: InventoryCatalogCard; market: number | null; basis: number | null; gain: number | null; roi: number | null };
+export type Holding = CopyComparison & { copy: CardCopy; card: InventoryCatalogCard };
 
 export function selectCollectionOverview(input: {
   owner: string; copies: readonly CardCopy[]; catalog: readonly InventoryCatalogCard[];

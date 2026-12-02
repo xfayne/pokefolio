@@ -24,7 +24,12 @@ presented as a complete budget. Empty Wishlist is zero; wholly unpriced is unava
 
 Received-copy market prices must match catalog card, edition, language, finish
 and condition. The English-only provider cannot value foreign/unknown languages.
-Cost comparisons require card, shipping, tax and fee cost evidence; dated
+Collection Cost vs. Market and Cards' Market change compare the recorded card
+price plus any recorded shipping, taxes and fees. Unknown ancillary expenses do
+not suppress an otherwise available comparison. The owner explicitly requested
+no additional partial-cost marker (2026-12-02). An unknown/unallocated card price
+still prevents comparison; missing expenses are never persisted as zero. Full
+financial P/L retains its complete four-component cost-basis requirement. Dated
 reference FX is reused from the finance domain. Unknown cost dates cannot be
 replaced by creation/import dates. Returns with zero cost have no invented ROI.
 Gains include FX effects when display and purchase currencies differ.
