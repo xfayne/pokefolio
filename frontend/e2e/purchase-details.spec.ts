@@ -35,7 +35,7 @@ test('purchase details match the approved mock and preserve exact copy costs and
   await page.getByRole('button', { name: /^Copy tracking number/ }).click();
   await expect(page.getByRole('status')).toHaveText('Tracking number copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('DEMO-RM00004821GB');
-  await page.getByRole('button', { name: 'Back to History' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/transactions\/history\?transactions=sample$/);
   await page.goto('./#/transactions/purchases/sample-nov-19?transactions=sample');
   for (const width of [320, 390, 768]) {
@@ -47,10 +47,10 @@ test('purchase details match the approved mock and preserve exact copy costs and
     expect(last!.y + last!.height).toBeLessThanOrEqual(bar!.y);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Back to History' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'עברית', exact: true }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await page.getByRole('button', { name: /הצגת עסקה: sample-nov-19/ }).click();
   await expect(page.getByRole('heading', { name: 'פרטי רכישה', exact: true })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

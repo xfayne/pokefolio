@@ -75,7 +75,7 @@ it('retains comparison controls and eBay actions in the polished listing',async(
  expect(await within(gallery).findByAltText('Gengar Fossil 5/62')).toHaveAttribute('src','https://i.ebayimg.com/images/test.jpg');
  expect(within(gallery).queryByRole('link',{name:'Open on eBay'})).not.toBeInTheDocument();
  expect(within(gallery).queryByRole('button',{name:/Analyze/})).not.toBeInTheDocument();
- await user.click(within(gallery).getByRole('button',{name:'Close'}));
+ await user.click(within(gallery).getByRole('button',{name:'Back'}));
  const grade=within(listing).getByRole('combobox',{name:/Condition/});
  expect(grade).toHaveValue('LP');
  await user.selectOptions(grade,'HP');

@@ -163,7 +163,7 @@ test('returning from catalog card details restores the exact scroll offset', asy
   await expect(page.getByRole('searchbox', { name: 'Search cards', exact: true })).toBeVisible();
   await expect.poll(() => results.evaluate(el => el.scrollTop)).toBeGreaterThan(600);
   expect(Math.abs((await results.evaluate(el => el.scrollTop)) - before)).toBeLessThanOrEqual(2);
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect.poll(() => page.locator('.catalog-scroll-region').evaluate(el => el.scrollTop)).toBeGreaterThanOrEqual(before - 2);
 });

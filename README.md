@@ -304,3 +304,13 @@ original cost records and dated FX requirements are preserved. Unknown card
 prices remain unavailable and partially priced groups retain coverage counts.
 
 Collection Overview places Your Highlights after Cost vs. Market and uses the Dashboard's shared Top Holdings component with up to ten priced received physical copies.
+
+## Settings and contextual back navigation
+
+Settings remains available in the main header, transaction headers and all shared
+full-screen sheets. Sheets use a back arrow instead of a separate close action;
+the arrow first leaves the current nested card view. Escape retains its existing sheet-dismissal behavior. Settings opens as
+its own history entry above the existing screen, preserving mounted Card Details,
+catalog results/scroll and transaction drafts. Closing Settings or browser Back
+reveals that exact screen. Transaction header Back follows the preceding app
+history entry; a directly opened transaction falls back to History.

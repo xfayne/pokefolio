@@ -807,3 +807,14 @@ marker. Unknown/unallocated card prices remain unavailable; missing market
 quotes, historical dates and FX have distinct labels. Exact variant matching,
 dated acquisition FX and full financial P/L evidence requirements are preserved.
 This is a read-only comparison fix, with no migration or cost-record changes.
+
+## Settings access and contextual back — 2026-12-05
+
+Owner approved replacing full-screen sheet close icons with Settings and retaining
+one contextual back arrow. The shared sheet exposes Settings through shell context;
+Settings has a separate route overlay so an underlying catalog/card/picker remains
+mounted. All transaction headers retain their existing actions alongside Settings.
+Transaction Back follows app history when present, with a direct-entry History
+fallback. No financial calculations, transaction semantics or stored collection
+records change. Mobile regressions cover nested Settings, browser Back, currency
+updates, catalog scroll, purchase draft/picker state and the actual return route.

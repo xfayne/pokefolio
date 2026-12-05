@@ -32,7 +32,7 @@ test('the Transactions overview shows monthly activity and hands off to existing
   await expect(page).toHaveURL(/collection\/cards\?delivery=pending&transactions=sample&cardCopy=sample-nov-19-copy-1$/);
   await expect(page.getByRole('dialog', { name: /^card details$/i })).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Gengar', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to card', exact: true }).click();
   await expect(page).not.toHaveURL(/cardCopy=/);
   await page.goBack();
   await onTheWay.getByRole('button', { name: 'View all' }).click();

@@ -101,7 +101,7 @@ test('sample physical-copy journey stays isolated, accessible and fits English/H
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'עברית', exact: true }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

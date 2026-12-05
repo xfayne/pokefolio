@@ -83,7 +83,7 @@ test('Collection overview fits narrow screens, remains accessible, and supports 
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:'עברית',exact:true}).click();
-  await page.getByRole('button',{name:'סגירה',exact:true}).click();
+  await page.getByRole('button',{name:'חזרה',exact:true}).click();
   await expect(page.getByRole('article',{name:'סקירת האוסף'})).toBeVisible();
   await expect(page.getByRole('article').getByText('רשימת משאלות · LP')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');

@@ -75,7 +75,7 @@ test('History follows the approved mock, keeps month and total inline, and isola
   await expect(page.getByRole('listitem')).toHaveCount(4);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'עברית', exact: true }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });

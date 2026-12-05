@@ -70,11 +70,11 @@ test('mobile English / Hebrew visuals, contrast and narrow safe layout', async (
   await expect(page.getByRole('dialog')).toHaveAttribute('data-entered', 'true');
   await page.getByRole('dialog').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished)));
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('Pokefolio · Staging · Test environment')).toBeVisible();
   await page.getByRole('button', { name: 'עברית' }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => { document.querySelector('main')!.style.minHeight = '1500px'; window.scrollTo(0, 300); });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -115,7 +115,7 @@ test('direct catalog route closes safely and respects reduced motion', async ({ 
   await page.goto('./#/search');
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.getByRole('searchbox').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   await page.goto('./#/deals');
   await expect(page).toHaveURL(/wishlist\/deals$/);
@@ -128,9 +128,9 @@ test('catalog controls remain reachable in a short viewport', async ({ page }) =
   const input = page.getByRole('searchbox');
   await input.focus();
   await expect(input).toBeInViewport();
-  await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeInViewport();
   await input.fill('Pikachu');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
 });
 
