@@ -27,10 +27,10 @@ test('purchase/sale tabs and icon-only save stay in the header while only form f
     await page.screenshot({path:test.info().outputPath(`${route}-header-save.png`)});
     expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   }
-  await page.getByRole('button',{name:'Back to History',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:'עברית',exact:true}).click();
-  await page.getByRole('button',{name:'סגירה',exact:true}).click();
+  await page.getByRole('button',{name:'חזרה',exact:true}).click();
   await page.getByRole('button',{name:'עסקה חדשה',exact:true}).click();
   await expect(page.locator('.app-shell > header').getByRole('button',{name:'שמירת רכישה',exact:true})).toBeVisible();
 });

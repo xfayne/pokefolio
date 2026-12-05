@@ -82,7 +82,7 @@ test('dashboard stays within narrow viewports and supports Hebrew and reduced mo
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Settings',exact:true}).click();
  await page.getByRole('button',{name:'עברית',exact:true}).click();
- await page.getByRole('button',{name:'סגירה',exact:true}).click();
+ await page.getByRole('button',{name:'חזרה',exact:true}).click();
  await expect(page.getByRole('heading',{name:'שווי האוסף'})).toBeVisible();
  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await page.evaluate(()=>document.fonts.ready);

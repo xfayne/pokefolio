@@ -17,7 +17,7 @@ it('switches Hebrew labels and the document direction together', async () => {
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
   await userEvent.click(screen.getByRole('button', { name: 'עברית' }));
-  await userEvent.click(screen.getByRole('button', { name: 'סגירה' }));
+  await userEvent.click(screen.getByRole('button', { name: 'חזרה' }));
   await waitFor(() => expect(document.documentElement).toHaveAttribute('dir', 'rtl'));
   expect(screen.getByRole('heading', { name: 'רשימת משאלות' })).toBeInTheDocument();
 });
@@ -35,7 +35,7 @@ it('closes the catalog without losing the originating nested route or query', as
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   await userEvent.type(screen.getByRole('searchbox'), 'mew');
   expect(screen.getByRole('dialog', { name: 'Search cards' })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Back' }));
   await waitFor(() => expect(window.location.hash).toBe('#/collection/binder'));
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   expect(screen.getByRole('searchbox')).toHaveValue('mew');

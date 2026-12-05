@@ -49,7 +49,7 @@ test('Wishlist Cards is compact, touch-draggable, position-editable, localized a
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Settings'}).click();
   await page.getByRole('button',{name:'עברית'}).click();
-  await page.getByRole('button',{name:'סגירה'}).click();
+  await page.getByRole('button',{name:'חזרה'}).click();
   await expect(page.getByRole('searchbox',{name:'חיפוש ברשימת המשאלות'})).toBeVisible();
   await page.setViewportSize({width:320,height:568});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

@@ -12,11 +12,11 @@ test('receives purchased copies manually without tracking and keeps the header a
   await expect(page.locator('header').getByRole('button',{name:'Received',exact:true})).toBeDisabled();
   await expect(page.locator('.purchase-summary').getByText('Received',{exact:true})).toBeVisible();
   expect(await page.locator('.purchase-total').innerText()).toBe(before);
-  await page.getByRole('button',{name:'Back to History',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await expect(page.locator('.history-status-received')).toHaveCount(3);
   await page.getByRole('button',{name:/View transaction: demo-purchase-/}).click();
   await expect(page.locator('header').getByRole('button',{name:'Received',exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:'Back to History',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'New transaction',exact:true}).click();
   await page.getByRole('button',{name:'Sale',exact:true}).click();
   await page.getByRole('button',{name:'Select owned copies',exact:true}).click();
@@ -31,7 +31,7 @@ test('receipt is independent of tracking events and the compact market controls 
   }
   await page.locator('header').getByRole('button',{name:'Mark received',exact:true}).click();
   await expect(page.locator('header').getByRole('button',{name:'Received',exact:true})).toBeDisabled();
-  await page.getByRole('button',{name:'Back to History',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Search',exact:true}).click();
   await page.getByRole('searchbox',{name:'Search cards',exact:true}).fill('Gengar');
   await page.locator('.catalog-result').first().click();

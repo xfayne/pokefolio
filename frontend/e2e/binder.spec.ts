@@ -29,7 +29,7 @@ test('binder stays fixed, tapping opens details without moving the card, drag pr
   await slots.first().tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('heading',{name:'Card details'})).toBeVisible();
-  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Back',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const first=await slots.first().getAttribute('aria-label');
   const source=(await slots.nth(0).boundingBox())!,target=(await slots.nth(8).boundingBox())!;
@@ -85,7 +85,7 @@ test('binder stays fixed, tapping opens details without moving the card, drag pr
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:'עברית',exact:true}).click();
-  await page.getByRole('button',{name:'סגירה',exact:true}).click();
+  await page.getByRole('button',{name:'חזרה',exact:true}).click();
   await expect(page.locator('[data-binder-page="1"] .binder-page-stamp')).toBeVisible();
   for(const size of [{width:320,height:568},{width:390,height:664},{width:768,height:1024}]){
     await page.setViewportSize(size);await fixedLayout(page);
@@ -290,7 +290,7 @@ test('Binder pointer picks do not retain a focus ring, but keyboard navigation d
   await slot.click();
   const dialog=page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button',{name:'Close'}).click();
+  await dialog.getByRole('button',{name:'Back'}).click();
   await expect(dialog).toHaveCount(0);
   expect(await slot.evaluate(el=>el===document.activeElement || el.matches(':focus-visible'))).toBe(false);
   await expect(slot).not.toHaveAttribute('data-drop','true');

@@ -41,13 +41,13 @@ test('new sale retains the shared mobile form sizing and supports Hebrew and an 
   await expect(page.getByRole('button',{name:'Save sale',exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'Select owned copies',exact:true}).click();
   await expect(page.getByRole('dialog').getByRole('heading',{name:'No eligible copies'})).toBeVisible();
-  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await expect(page.locator('.new-purchase-input').first()).toHaveCSS('font-size','16px');
   for(const width of [320,390,768]) { await page.setViewportSize({width,height:844}); expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true); }
-  await page.getByRole('button',{name:'Back to History',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:'עברית',exact:true}).click();
-  await page.getByRole('button',{name:'סגירה',exact:true}).click();
+  await page.getByRole('button',{name:'חזרה',exact:true}).click();
   await page.getByRole('button',{name:'עסקה חדשה',exact:true}).click();
   await page.getByRole('button',{name:'מכירה',exact:true}).click();
   await expect(page.getByRole('form',{name:'מכירה חדשה'})).toBeVisible();

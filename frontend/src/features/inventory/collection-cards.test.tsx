@@ -110,7 +110,7 @@ it('defaults Your copies open for one copy and closed for multiple copies in Car
   expect(within(dialog).queryByRole('button', { name: 'Details 1' })).not.toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: /Your copies/ }));
   expect(within(dialog).getByRole('button', { name: 'Details 1' })).toBeInTheDocument();
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Back to card' }));
   await userEvent.click(screen.getByRole('button', { name: /^Card details: Snorlax/ }));
   dialog = screen.getByRole('dialog');
   expect(within(dialog).getByRole('button', { name: /Your copies/ })).toHaveAttribute('aria-expanded', 'true');

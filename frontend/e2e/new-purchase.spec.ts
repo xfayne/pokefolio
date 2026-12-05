@@ -26,20 +26,20 @@ test('new purchase follows the mock and saves only pending demo copies with reco
     await expect(page.locator('.app-shell > header').getByRole('button', {name:'Save purchase',exact:true})).toBeVisible();
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Back to History' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'עברית', exact: true }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await page.getByRole('button', { name: 'עסקה חדשה', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: test.info().outputPath('new-purchase-he.png') });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   // Return to English without reloading: drafts survive ordinary route changes.
-  await page.getByRole('button', { name: 'חזרה להיסטוריה' }).click();
+  await page.getByRole('button', { name: 'חזרה' }).click();
   await page.getByRole('button', { name: 'הגדרות', exact: true }).click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'New transaction', exact: true }).click();
   await page.getByLabel('Card cost 1', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Save purchase', exact: true }).click();
@@ -55,7 +55,7 @@ test('new purchase follows the mock and saves only pending demo copies with reco
   await expect(page.getByText('$140.00', { exact: true })).toBeVisible();
   await expect(page.getByText('Pending', { exact: true })).toBeVisible();
   await expect(page.getByText('Payment status unknown', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Back to History' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByRole('listitem')).toHaveCount(5);
   await page.goto('./#/transactions/new');
   await expect(page.getByRole('listitem')).toHaveCount(0);

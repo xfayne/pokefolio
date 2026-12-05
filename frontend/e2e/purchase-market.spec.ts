@@ -49,10 +49,10 @@ test('purchase market row updates prices and shipping in one compact line, inclu
     expect(await row.locator('dt').evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(20);
   }
   await row.screenshot({ path: test.info().outputPath('purchase-market-en.png') });
-  await page.getByRole('button', { name: 'Back to History', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'עברית', exact: true }).click();
-  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await page.getByRole('button', { name: 'עסקה חדשה', exact: true }).click();
   await expect(row.locator('dt')).toHaveText('שווי שוק מוערך');
   expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
