@@ -29,7 +29,7 @@ test('binder stays fixed, tapping opens details without moving the card, drag pr
   await slots.first().tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('heading',{name:'Card details'})).toBeVisible();
-  await page.getByRole('dialog').getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Back to card',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const first=await slots.first().getAttribute('aria-label');
   const source=(await slots.nth(0).boundingBox())!,target=(await slots.nth(8).boundingBox())!;

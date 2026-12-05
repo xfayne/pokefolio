@@ -309,7 +309,7 @@ Collection Overview places Your Highlights after Cost vs. Market and uses the Da
 
 Settings remains available in the main header, transaction headers and all shared
 full-screen sheets. Sheets use a back arrow instead of a separate close action;
-the arrow and Escape first leave the current nested card view. Settings opens as
+the arrow first leaves the current nested card view. Escape retains its existing sheet-dismissal behavior. Settings opens as
 its own history entry above the existing screen, preserving mounted Card Details,
 catalog results/scroll and transaction drafts. Closing Settings or browser Back
 reveals that exact screen. Transaction header Back follows the preceding app
