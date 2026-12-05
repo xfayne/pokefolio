@@ -43,7 +43,7 @@ test('Settings preserves catalog and card state through arrow and browser back',
 
 test('Settings changes sample card display currency while details remain mounted', async ({ page }) => {
   await page.goto('./#/collection/cards?inventory=sample');
-  await page.getByRole('button', { name: /^Card details: Snorlax/ }).click();
+  await page.getByRole('button', { name: /^Card details: Gengar/ }).click();
   const card = page.getByRole('dialog', { name: 'Card details', exact: true });
   await expect(card).toContainText('$');
   await card.getByRole('button', { name: 'Settings', exact: true }).click();
