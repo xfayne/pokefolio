@@ -127,7 +127,7 @@ test('binder options add exact copies, wishlist pockets and empty slots; landsca
   const reader=page.getByRole('dialog');
   await expect(reader.locator('.sheet-header')).toHaveCSS('position','absolute');
   await expect(reader.locator('.sheet-header button').first()).toBeVisible();
-  await expect(reader.locator('.binder-wish')).toHaveAttribute('data-hidden','true');
+  await expect(reader.locator('.binder-wish').first()).toHaveAttribute('data-hidden','true');
   await expect.poll(async()=>(await reader.locator('.binder-leaf').boundingBox())?.height ?? 0).toBeGreaterThan(350);
   expect(await page.getByRole('dialog').evaluate(el=>el.scrollTop)).toBe(0);
   await test.info().attach('binder-landscape',{body:await page.screenshot({path:test.info().outputPath('binder-landscape.png')}),contentType:'image/png'});
