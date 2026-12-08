@@ -222,7 +222,9 @@ test('an empty pocket offers Wishlist-only cards without creating an owned copy'
   await page.getByRole('button',{name:/Blaine's Moltres/}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(pocket).toHaveAttribute('data-kind','wish');
-  await expect(pocket).toContainText('Wishlist');
+  await expect(pocket).toHaveAttribute('aria-label',/Wishlist/);
+  await expect(pocket.locator('.binder-wish')).toHaveCount(0);
+  await expect(pocket.locator('.binder-art')).toHaveCount(1);
   expect(writes).toEqual([]);
 });
 
