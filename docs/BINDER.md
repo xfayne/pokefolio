@@ -121,3 +121,13 @@ published sharing snapshots is performed.
 ## Card details and direct page navigation (2026-11-24)
 
 The owner superseded the earlier no-tap requirement: private Binder cards now open the shared Card Details on a stationary tap; dragging, swiping, empty-pocket selection and unavailable-pocket removal remain unchanged. The public snapshot stays catalog-only. Long-press either arrow (500 ms, then release) to choose a one-based page number; this only changes the current page and never reorders pockets.
+
+## Wishlist visibility and landscape reader — 2026-12-08
+
+Show Wishlist cards enabled renders full artwork without the dimming overlay, with a compact bottom Wishlist badge using the existing pending-card badge layout and heart icon.
+Disabled retains the muted artwork and heart/Wishlist reservation in private
+Binder and View binder. The public snapshot continues to omit Wishlist card IDs
+when the owner disables inclusion; previously published links are unchanged.
+Landscape View binder and the shared reader use the available viewport height,
+with no header flow row. Private Back and Settings remain accessible as floating
+corner controls. Portrait layout and the single first/last page rule are unchanged.
