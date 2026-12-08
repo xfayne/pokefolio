@@ -25,7 +25,6 @@
 .binder-art[data-image-state="loading"] { border:0; }
 .binder-wish { position:absolute; inset:3px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:.25rem; border-radius:.375rem; background:#e3e7f3ba; color:#334572; font-size:clamp(.6rem,2.9cqw,.875rem); font-weight:700; backdrop-filter:blur(1px); pointer-events:none; }
 .binder-wish svg { width:1.5rem; height:1.5rem; }
-.binder-wish[data-hidden] { background:#dce7f8; }
 .binder-pocket-label { color:#586d91; text-align:center; font-size:clamp(.5rem,3cqw,.875rem); font-weight:700; padding:.125rem; }
 .binder-slot[data-kind="unavailable"] .binder-pocket-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#e4edfabf; }
 .binder-pending { position:absolute; inset-inline:3px; bottom:3px; display:flex; align-items:center; justify-content:center; gap:.125rem; padding:.125rem; background:#ecf6ffff; color:#123d73; border-radius:.25rem; font-weight:700; font-size:clamp(.5rem,2.5cqw,.75rem); pointer-events:none; }
@@ -108,3 +107,33 @@
 /* Optical film is fixed to the slot, including during drag and when empty. */
 .binder-pocket-film { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; }
 .binder-slot[data-kind="empty"] { margin:0; border:1px solid var(--surface-border); background:linear-gradient(135deg,#ffffffa6,#dcecff66); }
+
+/* Landscape readers use the viewport height for the book, not a toolbar.
+   Keep private Back/Settings reachable in the side gutters; the title remains
+   accessible to the dialog. The editing screen and portrait readers are unchanged. */
+@media (orientation: landscape) and (min-width: 600px) {
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) { max-width:none; }
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) > .sheet-frame > .sheet-header {
+    position:absolute; inset:0 0 auto; z-index:5; min-height:0;
+    padding: max(.25rem,env(safe-area-inset-top)) max(.25rem,env(safe-area-inset-right)) 0 max(.25rem,env(safe-area-inset-left));
+    background:none; color:#123d73; pointer-events:none;
+  }
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) .sheet-header::before { display:none; }
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) .sheet-header h1 {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) .sheet-header button {
+    pointer-events:auto; background:#f2f7fddd; outline-color:#123d73;
+  }
+  .utility-dialog:has(> .sheet-frame > .sheet-content > .binder-reader) .sheet-content { border-radius:0; }
+  .binder-reader {
+    padding: max(.25rem,env(safe-area-inset-top)) max(3.25rem,calc(env(safe-area-inset-right) + 3rem)) max(.25rem,env(safe-area-inset-bottom)) max(3.25rem,calc(env(safe-area-inset-left) + 3rem));
+  }
+  .binder-reader-page:has(.binder-book[data-reader]) { max-width:none; }
+  .binder-reader-page:has(.binder-book[data-reader]) > header { display:none; }
+  .binder-reader-page:has(.binder-book[data-reader]) > main {
+    padding: max(.25rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(.25rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));
+  }
+  .binder-book[data-reader] .binder-spread { transform:none; }
+  .binder-book[data-reader] .binder-leaf { padding-block:.5rem 1.125rem; }
+}

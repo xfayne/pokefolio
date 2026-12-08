@@ -314,3 +314,10 @@ its own history entry above the existing screen, preserving mounted Card Details
 catalog results/scroll and transaction drafts. Closing Settings or browser Back
 reveals that exact screen. Transaction header Back follows the preceding app
 history entry; a directly opened transaction falls back to History.
+
+### Binder reader refinement
+
+Wishlist artwork is unmasked when Show Wishlist cards is enabled; disabling it
+shows the muted reservation in the private Binder and reader. Public snapshot
+inclusion remains opt-in. Landscape readers maximize the book height and retain
+private Back and Settings as floating controls rather than a header row.

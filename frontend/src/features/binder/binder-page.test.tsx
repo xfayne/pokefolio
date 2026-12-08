@@ -79,3 +79,18 @@ it('allows dragging both unavailable pocket kinds outside, retaining the other p
     else Reflect.deleteProperty(document,'elementFromPoint');
   }
 });
+
+it('shows wishlist art without a veil when enabled and retains the muted reservation when disabled',()=>{
+  const binder={...emptyBinder(sampleOwner),pockets:[{kind:'wish' as const,cardId:'neo2-13'}]};
+  const pockets=visualPockets(binder,[],['neo2-13']);
+  const {container,rerender}=render(<BinderBook pockets={pockets} page={0} onPage={()=>{}} includeWish />);
+  const slot=container.querySelector('[data-kind="wish"]')!;
+  expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
+  expect(slot.querySelector('.binder-wish')).toBeNull();
+  rerender(<BinderBook pockets={pockets} page={0} onPage={()=>{}} includeWish={false} />);
+  expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
+  expect(slot.querySelector('.binder-wish')).toHaveAttribute('data-hidden','true');
+  rerender(<BinderBook pockets={pockets} page={0} onPage={()=>{}} reader includeWish />);
+  expect(slot.querySelector('.binder-wish')).toBeNull();
+  expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
+});
