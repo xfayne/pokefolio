@@ -124,7 +124,7 @@ The owner superseded the earlier no-tap requirement: private Binder cards now op
 
 ## Wishlist visibility and landscape reader — 2026-12-08
 
-Show Wishlist cards enabled renders the full artwork without the dimming overlay.
+Show Wishlist cards enabled renders full artwork without the dimming overlay, with a compact bottom Wishlist badge using the existing pending-card badge layout and heart icon.
 Disabled retains the muted artwork and heart/Wishlist reservation in private
 Binder and View binder. The public snapshot continues to omit Wishlist card IDs
 when the owner disables inclusion; previously published links are unchanged.

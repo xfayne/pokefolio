@@ -111,12 +111,16 @@ test('binder options add exact copies, wishlist pockets and empty slots; landsca
   const wish=page.locator('.binder-slot[data-kind="wish"]').first();
   await expect(wish.locator('.binder-art')).toHaveCSS('opacity','1');
   await expect(wish.locator('.binder-wish')).toHaveCount(0);
+  await expect(wish.locator('.binder-wish-badge')).toHaveText('Wishlist');
   await page.getByLabel('Show Wishlist cards',{exact:true}).click();
   await expect(wish.locator('.binder-wish')).toHaveAttribute('data-hidden','true');
+  await expect(wish.locator('.binder-wish-badge')).toHaveCount(0);
   await page.getByLabel('Show Wishlist cards',{exact:true}).click();
   await expect(wish.locator('.binder-wish')).toHaveCount(0);
+  await expect(wish.locator('.binder-wish-badge')).toHaveText('Wishlist');
   await page.getByLabel('Show Wishlist cards',{exact:true}).click();
   await expect(wish.locator('.binder-wish')).toHaveAttribute('data-hidden','true');
+  await expect(wish.locator('.binder-wish-badge')).toHaveCount(0);
   await page.getByRole('button',{name:'View binder',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveAttribute('data-entered','true');
   await page.getByRole('dialog').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).map(a=>a.finished)));
@@ -224,6 +228,7 @@ test('an empty pocket offers Wishlist-only cards without creating an owned copy'
   await expect(pocket).toHaveAttribute('data-kind','wish');
   await expect(pocket).toHaveAttribute('aria-label',/Wishlist/);
   await expect(pocket.locator('.binder-wish')).toHaveCount(0);
+  await expect(pocket.locator('.binder-wish-badge')).toHaveText('Wishlist');
   await expect(pocket.locator('.binder-art')).toHaveCount(1);
   expect(writes).toEqual([]);
 });

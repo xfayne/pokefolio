@@ -153,6 +153,7 @@ export function BinderBook({pockets,page,onPage,onMove,onRemove,includeWish=true
                 {p?.card && <PokemonArt size="zoom" src={p.card.imageUrl} alt={p.card.name} className="binder-art" />}
                 {(kind==='empty' || kind==='unavailable') && <span className="binder-pocket-label">{kind==='empty'?t('binderUi.empty'):unavailableLabel}</span>}
                 {kind==='wish' && !includeWish && <span className="binder-wish" data-hidden="true"><LuHeart aria-hidden /><span>{t('binderUi.wish')}</span></span>}
+                {kind==='wish' && includeWish && <span className="binder-pending binder-wish-badge"><LuHeart aria-hidden /><span>{t('binderUi.wish')}</span></span>}
                 {(kind==='pending'||kind==='unknown') && <span className="binder-pending">{kind==='pending'?<LuPackage aria-hidden />:<LuCircleHelp aria-hidden />}<span>{t(kind==='pending'?'binderUi.pending':'inventory.unknown')}</span></span>}
                 <PocketFilm />
               </div>;

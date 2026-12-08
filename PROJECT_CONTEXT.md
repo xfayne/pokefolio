@@ -821,7 +821,7 @@ updates, catalog scroll, purchase draft/picker state and the actual return route
 
 ## Binder reader refinement — 2026-12-08
 
-Wishlist artwork is full visibility when enabled and muted when disabled in the
+Wishlist artwork is full visibility with a compact bottom heart badge when enabled and muted when disabled in the
 private Binder/reader. Public opt-out still omits Wishlist card IDs. Landscape
 private and shared readers remove the header from the layout flow; private Back
 and Settings float in the gutters. No pocket ordering, sharing schema, migration,

@@ -87,10 +87,13 @@ it('shows wishlist art without a veil when enabled and retains the muted reserva
   const slot=container.querySelector('[data-kind="wish"]')!;
   expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
   expect(slot.querySelector('.binder-wish')).toBeNull();
+  expect(slot.querySelector('.binder-wish-badge')).toHaveTextContent('Wishlist');
   rerender(<BinderBook pockets={pockets} page={0} onPage={()=>{}} includeWish={false} />);
   expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
   expect(slot.querySelector('.binder-wish')).toHaveAttribute('data-hidden','true');
+  expect(slot.querySelector('.binder-wish-badge')).toBeNull();
   rerender(<BinderBook pockets={pockets} page={0} onPage={()=>{}} reader includeWish />);
   expect(slot.querySelector('.binder-wish')).toBeNull();
+  expect(slot.querySelector('.binder-wish-badge')).toHaveTextContent('Wishlist');
   expect(slot.querySelector('img')).toHaveAttribute('alt','Umbreon');
 });
