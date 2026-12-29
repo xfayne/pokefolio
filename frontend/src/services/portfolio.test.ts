@@ -236,3 +236,15 @@ it('never fulfills wishes on edits or retries, and rejects invalid layout atomic
   await expect(commitPortfolio(db,'owner',purchaseCommit('owner',createPurchaseDraft(true),'2026-11-24T02:00:00Z'))).rejects.toThrow();
   expect(state.store).toEqual(before);
 });
+
+it('edits a received purchase and adds a received copy without changing existing possession', async()=>{
+  const draft=createPurchaseDraft(true);
+  const created=purchaseCommit('owner',draft,'2026-11-21T00:00:00Z');
+  await commitPortfolio(db,'owner',created);
+  const receipt=receivePurchase('owner',draft.id,created.creates,'2026-11-21T01:00:00Z')[0]!;
+  await commitPortfolio(db,'owner',receipt);
+  const records=created.creates.map(e=>receipt.updates.find(u=>u.before.collection===e.collection && u.before.record.id===e.record.id)?.after??e);
+  const edit=purchaseCommit('owner',{...draft,shipping:'4.00',cards:[...draft.cards,{...draft.cards[0]!,id:'received-extra',amount:'1.00'}]},'2026-11-21T02:00:00Z',records);
+  await commitPortfolio(db,'owner',edit);
+  for(const id of [...draft.cards.map(c=>c.id),'received-extra']) expect(state.store.get('users/owner/copies/'+id)).toMatchObject({record:{possession:'received',shippingCost:{value:{minor:100}}}});
+});

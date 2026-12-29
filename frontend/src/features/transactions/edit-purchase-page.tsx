@@ -37,7 +37,7 @@ export function EditPurchasePage() {
   const editable = imported
     ? copies.every(entry => entry.collection === 'copies' && entry.record.disposition === 'held')
     : copies.length > 0 && copies.every(entry =>
-      entry.collection === 'copies' && entry.record.possession === 'pending' && entry.record.disposition === 'held');
+      entry.collection === 'copies' && entry.record.possession !== 'unknown' && entry.record.disposition === 'held');
   return initial && editable
     ? <Editor key={account.owner+'-'+transactionId} initial={initial} imported={imported}
         initialCurrencyChosen={currencyChosen} account={account} />

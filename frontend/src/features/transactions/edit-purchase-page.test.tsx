@@ -68,3 +68,10 @@ it('opens the existing catalog picker in edit mode and retains a newly selected 
  await userEvent.click(results[0]!);
  expect(document.querySelectorAll('.new-purchase-copy')).toHaveLength(4);
 });
+
+it('opens the existing editor for received purchases',()=>{
+  const draft=createPurchaseDraft(true);state.id=draft.id;
+  state.records=purchaseCommit('owner',draft,'2026-11-21T00:00:00Z').creates.map(e=>e.collection==='copies'?{...e,record:{...e.record,possession:'received' as const}}:e);
+  render(<EditPurchasePage />,{wrapper:TransactionFormTestFrame});
+  expect(screen.getByRole('button',{name:'Save changes'})).toBeEnabled();
+});

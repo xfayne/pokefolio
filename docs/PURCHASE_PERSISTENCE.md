@@ -96,3 +96,6 @@ holdings aggregates are unchanged. Partial row coverage is explicit. Failed/miss
 quotes remain unavailable, with retry. No FX conversion or account data is sent to
 the price provider. Account IDs use purchase/copy prefixes; demo IDs stay in sample
 contexts (the earlier explicitly synthetic live acceptance record remains readable).
+
+## Received purchase corrections (#180)
+Ordinary unsold purchases remain editable after receipt. Existing physical copies retain possession, original acquisition date and identity. A new copy added to a fully received purchase is received; otherwise it is pending. Unknown possession and non-held copies remain guarded. Existing atomic audit limits continue to apply.
