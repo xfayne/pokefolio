@@ -93,13 +93,18 @@ export async function commitPortfolio(
         ? [e.record]
         : [],
     );
+    const previousPurchase = command.updates.find(u => u.before.collection === 'transactions' && u.before.record.id === purchase.id);
+    const priorCopies = command.updates.flatMap(u => u.before.collection === 'copies' && !u.before.record.removedFromPurchase && !u.before.record.removedFromImport && u.before.record.acquisition.kind === 'purchase' && u.before.record.acquisition.transactionId === purchase.id ? [u.before.record] : []);
+    const fullyReceived = !!previousPurchase && priorCopies.length > 0 && priorCopies.every(c => c.possession === 'received');
     const plan = planPurchase(
       owner,
       {...purchase, revision:1},
       lines.map(l => ({...l,revision:1})),
       copies.map((c) => {
-        if (c.acquisition.kind !== 'purchase' || c.possession !== 'pending')
-          throw Error('New purchases must be pending');
+        if (c.acquisition.kind !== 'purchase') throw Error('Invalid purchase acquisition');
+        const original = priorCopies.find(p => p.id === c.id);
+        if (original ? original.disposition !== 'held' || original.possession === 'unknown' || c.possession !== original.possession : c.possession !== (fullyReceived ? 'received' : 'pending'))
+          throw Error('Invalid purchase copy possession');
         return {
           id: c.id,
           lineId: c.acquisition.lineId,

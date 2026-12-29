@@ -55,10 +55,11 @@ export function purchaseCommit(
       e.record.acquisition.kind === 'purchase' &&
       e.record.acquisition.transactionId === draft.id && !e.record.removedFromPurchase && !e.record.removedFromImport,
   );
-  if (oldCopies.some(e => e.collection !== 'copies' || e.record.disposition !== 'held' || e.record.possession !== 'pending'))
-    throw Error('Cannot edit received or sold copies');
+  if (oldCopies.some(e => e.collection !== 'copies' || e.record.disposition !== 'held' || e.record.possession === 'unknown'))
+    throw Error('Cannot edit copies with unknown possession or non-held disposition');
   if (previous.record.pricingMode !== draft.pricingMode)
     throw Error('Cannot change pricing mode on an existing purchase');
+  const fullyReceived = oldCopies.length > 0 && oldCopies.every(e => e.collection === 'copies' && e.record.possession === 'received');
   const oldShipment = existing.find(e => e.collection === 'shipments' && e.record.id === `${draft.id}-shipment`);
   if (oldShipment?.collection === 'shipments' && !records.some(e => e.collection === 'shipments')) records.push({collection:'shipments',record:{...oldShipment.record,trackingNumber:null,carrier:null,revision:1,updatedAt:at}});
   if (oldShipment?.collection === 'shipments') {
@@ -78,7 +79,10 @@ export function purchaseCommit(
         e.collection === entry.collection && e.record.id === entry.record.id,
     );
     if (!before) {
-      if (entry.collection === 'shipments' || entry.collection === 'memberships' || entry.collection === 'copies' || entry.collection === 'lines') { command.creates.push(entry); continue; }
+      if (entry.collection === 'shipments' || entry.collection === 'memberships' || entry.collection === 'copies' || entry.collection === 'lines') {
+        command.creates.push(entry.collection === 'copies' && fullyReceived ? {...entry, record:{...entry.record,possession:'received'}} : entry);
+        continue;
+      }
       throw Error('Purchase references changed');
     }
     const after = {

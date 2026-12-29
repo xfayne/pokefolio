@@ -68,7 +68,10 @@ it('rejects foreign owners and preserves per-copy possession during edits', () =
       ? { ...e, record: { ...e.record, possession: 'received' as const } }
       : e,
   );
-  expect(() => purchaseCommit('owner', draft, '2026-11-21T09:00:00Z', records)).toThrow('received');
+  const edited = purchaseCommit('owner', {...draft, shipping:'1.00',cards:[...draft.cards,{...draft.cards[0]!,id:'received-extra'}]}, '2026-11-21T09:00:00Z', records);
+  expect(edited.updates.filter(e=>e.after.collection==='copies').map(e=>e.after.record)).toMatchObject(draft.cards.map(()=>({possession:'received'})));
+  expect(edited.creates.find(e=>e.collection==='copies')?.record).toMatchObject({possession:'received'});
+  expect(prepareCommit('owner',edited,450)).toEqual(edited);
   expect(() => prepareCommit('foreign', initial, 450)).toThrow();
 });
 it('edits tracking atomically and supports adding and clearing tracking evidence',()=>{

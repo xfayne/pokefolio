@@ -124,7 +124,7 @@ function Shell() {
   const [receiptBusy,setReceiptBusy] = useState(false);
   const purchaseCopies = account.history.copies.filter(c => c.acquisition.kind === 'purchase' && c.acquisition.transactionId === purchaseMatch?.params.transactionId);
   const importedPurchase = selectedPurchase?.collection === 'transactions' && selectedPurchase.record.kind === 'purchase' && 'origin' in selectedPurchase.record;
-  const editDisabled = receiptBusy || (!importedPurchase && !purchaseCopies.length) || purchaseCopies.some(c => c.disposition !== 'held' || (!importedPurchase && c.possession !== 'pending'));
+  const editDisabled = receiptBusy || (!importedPurchase && !purchaseCopies.length) || purchaseCopies.some(c => c.disposition !== 'held' || (!importedPurchase && c.possession === 'unknown'));
   const canEditPurchase = isPurchase && contextParams.get('transactions') !== 'sample' && selectedPurchase?.collection === 'transactions' && selectedPurchase.record.kind === 'purchase' && selectedPurchase.record.settlement === 'unknown';
   const focusedTransaction = isSale || isPurchase || isNewPurchase || isEditing;
   const goBack = () => {
