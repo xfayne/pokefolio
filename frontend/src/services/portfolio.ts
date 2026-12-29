@@ -1,3 +1,5 @@
+import { validatePurchaseDeletion, activePortfolioRecords } from '@/domain/purchase-deletion';
+import { planDeletionOrganization } from './purchase-deletion-organization';
 import { validateReceiptCommit } from '@/domain/receipt';
 import {
   collection,
@@ -64,7 +66,10 @@ export async function commitPortfolio(
     throw Error('This edit exceeds the atomic audit limit');
   const receiptCommand = validateReceiptCommit(command);
   const saleCommand = receiptCommand ? false : validateSaleCommit(owner, command);
-  const importedEdit = validateImportedPurchaseEdit(command);
+  const deleting = validatePurchaseDeletion(command);
+  if (!deleting && command.updates.some(u=>u.before.collection==='transactions'&&u.before.record.kind==='purchase'&&u.before.record.deletedAt)) throw Error('Deleted purchases cannot be edited');
+  if (command.creates.some(e=>e.collection==='transactions'&&e.record.kind==='purchase'&&e.record.deletedAt)) throw Error('Cannot create a deleted purchase');
+  const importedEdit = !deleting && validateImportedPurchaseEdit(command);
   // New financial records must describe complete purchases, not orphan copies.
   const writes = [...command.creates, ...command.updates.map(u => u.after)];
   const purchases = writes.filter(
@@ -76,10 +81,12 @@ export async function commitPortfolio(
       entry.record.kind !== 'purchase' ||
       'origin' in entry.record
     ) {
-      if (importedEdit && entry.collection === 'transactions' && 'origin' in entry.record) continue;
+      if ((importedEdit || deleting) && entry.collection === 'transactions' && 'origin' in entry.record) continue;
       throw Error('Only ordinary purchases can be created here');
     }
     const purchase = entry.record;
+    if (deleting) continue;
+    if (purchase.deletedAt) throw Error('Deleted purchases cannot be edited or created');
     const lines = writes.flatMap((e) =>
       e.collection === 'lines' && e.record.transactionId === purchase.id
         ? [e.record]
@@ -172,7 +179,23 @@ export async function commitPortfolio(
     // Read the current account preference and current layouts in this same transaction.
     // The receipt check above prevents replay from fulfilling newly added wishes.
     let organizationWrites: (() => void) | undefined;
-    if (isNewPurchase(command)) {
+    if (deleting) {
+      const pref = await tx.get(doc(db, `users/${owner}/preferences/purchases`));
+      const restore = pref.data()?.returnCardsOnDeletion;
+      if (restore !== undefined && typeof restore !== 'boolean') throw Error('Invalid purchase preference');
+      const wishlistRef = doc(db, `users/${owner}/wishlists/main`);
+      const binderRef = doc(db, `users/${owner}/binders/main`);
+      const [wishSnapshot, binderSnapshot] = await Promise.all([tx.get(wishlistRef), tx.get(binderRef)]);
+      const wishlist = wishSnapshot.exists() ? decodeWishlist(wishSnapshot.data(),owner) : null;
+      const binder = binderSnapshot.exists() ? decodeBinder(binderSnapshot.data(),owner) : null;
+      const {nextWishlist,nextBinder} = planDeletionOrganization(owner,command,wishlist,binder,restore !== false);
+      if (entries.length + 1 + Number(!!nextWishlist) + Number(!!nextBinder) > 450)
+        throw Error('Purchase exceeds verified atomic capacity');
+      organizationWrites = () => {
+        if (nextWishlist) tx.set(wishlistRef,{schemaVersion:1,ownerUid:owner,revision:nextWishlist.revision,ids:nextWishlist.cardIds.join(';'),updatedAt:serverTimestamp()});
+        if (nextBinder) tx.set(binderRef,{...nextBinder,pockets:JSON.stringify(nextBinder.pockets),updatedAt:serverTimestamp()});
+      };
+    } else if (isNewPurchase(command)) {
       const pref = await tx.get(doc(db, `users/${owner}/preferences/purchases`));
       if (pref.exists() && typeof pref.data().autoFulfillWishlist !== 'boolean')
         throw Error('Invalid purchase preference');
@@ -274,5 +297,5 @@ export async function readPortfolio(
   const all = [...records, ...nested.flat()];
   if (all.some((e) => e.record.ownerUid !== owner))
     throw Error('Foreign portfolio record');
-  return all;
+  return activePortfolioRecords(all);
 }

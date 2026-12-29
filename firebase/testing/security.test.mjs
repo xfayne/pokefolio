@@ -503,6 +503,10 @@ test('purchase automation preference is owner-only and strictly boolean',async()
    await assertFails(setDoc(doc(client,path),payload(true)));
   }
   await assertFails(setDoc(doc(db,path),payload('true')));
+  await assertSucceeds(setDoc(doc(db,path),{...payload(true),returnCardsOnDeletion:false}));
+  await assertSucceeds(setDoc(doc(db,path),{...payload(false),returnCardsOnDeletion:true}));
+  await assertFails(setDoc(doc(db,path),{...payload(false),returnCardsOnDeletion:'true'}));
+  for (const client of [foreign,anon]) await assertFails(setDoc(doc(client,path),{...payload(true),returnCardsOnDeletion:true}));
   await assertFails(setDoc(doc(db,path),{...payload(true),extra:true}));
   await assertFails(setDoc(doc(db,path),{updatedAt:serverTimestamp()}));
   await assertFails(deleteDoc(doc(db,path)));

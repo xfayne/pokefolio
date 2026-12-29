@@ -161,3 +161,13 @@ it('shares ordinary form validation: ambiguous imported currency and missing car
     u.before.collection==='copies' && u.after.collection==='copies' &&
     JSON.stringify(u.before.record.acquiredOn)===JSON.stringify(u.after.record.acquiredOn))).toBe(true);
 });
+
+import { purchaseDeletionCommit, validatePurchaseDeletion, activePortfolioRecords } from './purchase-deletion';
+it('logically deletes an imported mixed-currency purchase without changing historical evidence',()=>{
+ const before=fixture(),id=before[0]!.record.id;
+ const command=purchaseDeletionCommit('owner',id,before,'2026-11-24T08:00:00Z');
+ expect(validatePurchaseDeletion(command)).toBe(true);
+ const after=before.map(e=>command.updates.find(u=>u.before.collection===e.collection&&u.before.record.id===e.record.id)?.after??e);
+ expect(after[0]!.record).toMatchObject({...before[0]!.record,revision:2,updatedAt:'2026-11-24T08:00:00Z',deletedAt:'2026-11-24T08:00:00Z'});
+ expect(activePortfolioRecords(after).every(e=>e.collection==='copies'&&e.record.removedFromPurchase)).toBe(true);
+});

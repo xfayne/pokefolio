@@ -826,3 +826,6 @@ private Binder/reader. Public opt-out still omits Wishlist card IDs. Landscape
 private and shared readers remove the header from the layout flow; private Back
 and Settings float in the gutters. No pocket ordering, sharing schema, migration,
 or production data changes.
+
+## Received purchase edits and deletion (#180) — 2026-12-29
+Received, held purchases use the ordinary audited editor. Deletion is a logical correction with a purchase tombstone and copy removal flags, not a physical delete. Only Settings exposes the default-on Wishlist restoration preference. The atomic commit restores absent wishes and replaces affected Binder pockets in place, or reserves empty gaps; active dependent dispositions block deletion. Deleted purchases/copies are excluded from active portfolio analytics and tracking. CI and deployment must be independently verified before claiming availability.

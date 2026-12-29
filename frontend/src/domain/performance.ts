@@ -121,11 +121,12 @@ export function selectPerformance(input:PerformanceInput) {
  idSchema.parse(input.owner);currencySchema.parse(input.currency);dateSchema.parse(day(input.asOf));
  const records=input.records.map(e=>portfolioRecordSchema.parse(e));
  if(records.some(e=>e.record.ownerUid!==input.owner)||new Set(records.map(recordKey)).size!==records.length)throw Error('Foreign or duplicate portfolio record');
- const copies=records.flatMap(e=>e.collection==='copies'?[e.record]:[]);
- const transactions=records.flatMap(e=>e.collection==='transactions'?[e.record]:[]);
+ const copies=records.flatMap(e=>e.collection==='copies'&&!e.record.removedFromPurchase&&!e.record.removedFromImport?[e.record]:[]);
+ const archivedCopies=records.flatMap(e=>e.collection==='copies'&&(e.record.removedFromPurchase||e.record.removedFromImport)?[e.record]:[]);
+ const transactions=records.flatMap(e=>e.collection==='transactions'&&(e.record.kind!=='purchase'||!e.record.deletedAt)?[e.record]:[]);
  const saleLines=records.flatMap(e=>e.collection==='lines'&&'copyId' in e.record?[e.record]:[]);
  const audits=records.flatMap(e=>e.collection==='revisions'?[e.record]:[]);
- const data:HistoryData={ownerUid:input.owner,copies,transactions,saleLines,catalog:input.catalog,inTransit:[]};selectHistory(data);
+ const data:HistoryData={ownerUid:input.owner,copies,archivedCopies,transactions,saleLines,catalog:input.catalog,inTransit:[]};selectHistory(data);
  const currency=input.currency,today=day(input.asOf),convert=referenceConverter(input.fx);
  const prices=new Map<string,PriceSeries>();
  const histories=new Map<string,Map<string,number>>();

@@ -202,9 +202,10 @@ service cloud.firestore {
           && request.resource.data.currency in ['USD','ILS','EUR','GBP']
           && request.resource.data.updatedAt == request.time;
         allow create, update: if isOwner(uid) && id == 'purchases'
-          && request.resource.data.keys().hasOnly(['autoFulfillWishlist','updatedAt'])
+          && request.resource.data.keys().hasOnly(['autoFulfillWishlist','returnCardsOnDeletion','updatedAt'])
           && request.resource.data.keys().hasAll(['autoFulfillWishlist','updatedAt'])
           && request.resource.data.autoFulfillWishlist is bool
+          && (!('returnCardsOnDeletion' in request.resource.data) || request.resource.data.returnCardsOnDeletion is bool)
           && request.resource.data.updatedAt == request.time;
       }
       match /sharing/{documentId} {

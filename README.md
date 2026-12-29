@@ -321,3 +321,6 @@ Wishlist artwork is unmasked with a compact bottom heart badge when Show Wishlis
 shows the muted reservation in the private Binder and reader. Public snapshot
 inclusion remains opt-in. Landscape readers maximize the book height and retain
 private Back and Settings as floating controls rather than a header row.
+
+## Purchase corrections and deletion (#180)
+Received purchases can be edited using the existing form without rewriting copy identity or acquisition date. Delete purchase uses an audited logical correction and excludes its records from active portfolio and tracking views. Settings contains one default-on Return cards to Wishlist on deletion preference; restoration and Binder pocket changes commit atomically, preserving existing layout and Wishlist order. Purchases with dependent dispositions or confirmed settlement remain protected. See [purchase persistence](docs/PURCHASE_PERSISTENCE.md).

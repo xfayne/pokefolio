@@ -1,3 +1,4 @@
+import { isPurchaseDeletion } from '@/domain/purchase-deletion';
 import { shipmentSnapshots } from '@/domain/shipment-tracking';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './use-auth';
@@ -28,6 +29,7 @@ export function usePortfolio() {
     copies: records.flatMap((e) =>
       e.collection === 'copies' && !e.record.removedFromImport && !e.record.removedFromPurchase ? [e.record] : [],
     ),
+    archivedCopies: records.flatMap(e => e.collection === 'copies' && (e.record.removedFromImport || e.record.removedFromPurchase) ? [e.record] : []),
     saleLines: records.flatMap(e => e.collection === 'lines' && 'copyId' in e.record ? [e.record] : []),
     // A private tracking number is not evidence that the carrier has the parcel.
     inTransit: shipments.filter(s => s.status === 'inTransit').map(s => ({ownerUid: s.ownerUid, transactionId: s.transactionId})),
@@ -38,7 +40,7 @@ export function usePortfolio() {
     await commitPortfolio(getFirebaseServices()!.db, owner, command);
     await Promise.all([
       client.invalidateQueries({ queryKey: ['portfolio', owner] }),
-      ...(isNewPurchase(command) ? [
+      ...(isNewPurchase(command) || isPurchaseDeletion(command) ? [
         client.invalidateQueries({ queryKey: ['wishlist', owner] }),
         client.invalidateQueries({ queryKey: ['binder', 'account', owner] }),
       ] : []),

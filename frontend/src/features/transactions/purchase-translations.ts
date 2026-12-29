@@ -1,5 +1,6 @@
 export const purchaseTranslations = {
   en: {
+    delete: 'Delete purchase', deleteTitle: 'Delete purchase?', deleteDetail: 'This purchase and its associated cards will be removed from your portfolio. Wishlist restoration follows your Settings.', deleteBlocked: 'This purchase has copies with a dependent disposition and cannot be deleted.', deleteFailed: 'Could not delete this purchase. Reload and try again.', deleteCancel: 'Cancel',
     trackingError: 'Tracking error', receive: 'Mark received', received: 'Received', receiveFailed: 'Could not mark received. Reload and try again.',
     refreshTracking: 'Refresh tracking', trackingFailed: 'Tracking is unavailable. Your purchase is saved.', carrierStatus: 'Carrier status', unread: '{{count}} unread tracking updates',
     statuses: { InfoReceived:'Information received', InTransit:'In transit', AvailableForPickup:'Available for pickup', OutForDelivery:'Out for delivery', Delivered:'Delivered', DeliveryFailure:'Delivery failed', Exception:'Exception', Expired:'Tracking expired', NotFound:'Awaiting tracking information', Unknown:'Awaiting update' },
@@ -13,6 +14,7 @@ export const purchaseTranslations = {
     recordedTotal: 'Recorded total', legacyImport: 'Imported purchase', copyCostNumber: 'Card cost {{count}}',
   },
   he: {
+    delete: 'מחיקת רכישה', deleteTitle: 'למחוק את הרכישה?', deleteDetail: 'הרכישה והקלפים המשויכים לה יוסרו מהאוסף. החזרה לרשימת המשאלות תתבצע לפי ההגדרות.', deleteBlocked: 'לא ניתן למחוק רכישה עם עותקים שכבר יצאו מהאוסף.', deleteFailed: 'לא ניתן למחוק את הרכישה. טען מחדש ונסה שוב.', deleteCancel: 'ביטול',
     trackingError: 'שגיאה במעקב', receive: 'התקבל', received: 'התקבל', receiveFailed: 'לא ניתן לסמן כהתקבל. טען מחדש ונסה שוב.',
     refreshTracking: 'רענון מעקב', trackingFailed: 'המעקב אינו זמין כרגע. הרכישה שמורה.', carrierStatus: 'סטטוס חברת השילוח', unread: '{{count}} עדכוני מעקב שלא נקראו',
     statuses: { InfoReceived:'פרטי משלוח התקבלו', InTransit:'בדרך', AvailableForPickup:'ממתין לאיסוף', OutForDelivery:'יוצא למסירה', Delivered:'נמסר', DeliveryFailure:'בעיה במסירה', Exception:'חריגה במשלוח', Expired:'המעקב הסתיים', NotFound:'ממתין למידע', Unknown:'ממתין לעדכון' },

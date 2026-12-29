@@ -71,7 +71,7 @@ const transactionFields = {
   source: sourceSchema, notes: z.string().max(2000),
 };
 export const purchaseSchema = z.strictObject({
-  ...transactionFields, kind: z.literal('purchase'),
+  ...transactionFields, kind: z.literal('purchase'), deletedAt: timestampSchema.optional(),
   pricingMode: z.enum(['per-copy', 'lot-total']),
   lotId: idSchema.nullable(), subtotal: amountEvidenceSchema,
   shipping: amountEvidenceSchema, taxes: amountEvidenceSchema, fees: amountEvidenceSchema,
@@ -103,7 +103,7 @@ export type PurchaseLine = z.infer<typeof purchaseLineSchema>;
 // remains strict. The imported total is the recorded card-price sum, not evidence
 // that shipping/tax/fees were separately recorded or zero.
 export const importedPurchaseSchema = z.strictObject({
-  ...metadata, kind: z.literal('purchase'), origin: z.literal('legacy-import'),
+  ...metadata, kind: z.literal('purchase'), origin: z.literal('legacy-import'), deletedAt: timestampSchema.optional(),
   transactionOn: evidenceSchema(dateSchema), currency: evidenceSchema(currencySchema),
   sourceParcelId: z.string().min(1).max(128), notes: z.string().max(2000),
   // Optional editing metadata; historical imported records remain valid without it.

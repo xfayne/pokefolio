@@ -46,6 +46,7 @@ export function purchaseCommit(
     previous.collection !== 'transactions' ||
     previous.record.kind !== 'purchase' ||
     'origin' in previous.record ||
+    previous.record.deletedAt ||
     previous.record.settlement !== 'unknown'
   )
     throw Error('This purchase requires a separate correction workflow');
@@ -151,7 +152,7 @@ export function draftFromPurchase(
     !entry ||
     entry.collection !== 'transactions' ||
     entry.record.kind !== 'purchase' ||
-    'origin' in entry.record
+    'origin' in entry.record || entry.record.deletedAt
   )
     throw Error('Purchase unavailable');
   const p = entry.record;
