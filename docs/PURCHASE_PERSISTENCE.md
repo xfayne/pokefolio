@@ -99,3 +99,6 @@ contexts (the earlier explicitly synthetic live acceptance record remains readab
 
 ## Received purchase corrections (#180)
 Ordinary unsold purchases remain editable after receipt. Existing physical copies retain possession, original acquisition date and identity. A new copy added to a fully received purchase is received; otherwise it is pending. Unknown possession and non-held copies remain guarded. Existing atomic audit limits continue to apply.
+
+## Purchase deletion (#180)
+Deletion is an audited logical correction, not a Firestore document delete. Purchase and associated copies are tombstoned in one expected-revision commit; active portfolio views omit deleted purchases and tracking memberships, while immutable history and reversed-sale evidence survive. A dependent active sale/non-held copy blocks deletion. The independent owner preference Return cards to Wishlist on deletion defaults on; only Settings exposes a switch. Missing wishes are appended without duplicates; affected Binder copy pockets become unique wishes or stable empty pockets without shifting. All writes use the same transaction and idempotency receipt. Shared shipment records remain when other memberships are active. No legacy writes or migration.

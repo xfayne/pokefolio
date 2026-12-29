@@ -9,6 +9,7 @@ export type HistoryData = Readonly<{
   transactions: readonly HistoryTransaction[];
   copies: readonly CardCopy[];
   saleLines: readonly SaleLine[];
+  archivedCopies?: readonly CardCopy[];
   catalog: readonly InventoryCatalogCard[];
   // Only actual tracking evidence may promote pending copies to "In transit".
   inTransit: readonly Readonly<{ ownerUid: string; transactionId: string }>[];
@@ -33,10 +34,14 @@ function ownedUnique<T extends { ownerUid: string; id: string }>(ownerUid: strin
 
 export function selectHistory(data: HistoryData): readonly HistoryRow[] {
   idSchema.parse(data.ownerUid);
-  const transactions = data.transactions.map(t => 'origin' in t ? importedPurchaseSchema.parse(t) : t.kind === 'purchase' ? purchaseSchema.parse(t) : saleSchema.parse(t));
+  const transactions = data.transactions.map(t => 'origin' in t ? importedPurchaseSchema.parse(t) : t.kind === 'purchase' ? purchaseSchema.parse(t) : saleSchema.parse(t)).filter(t => t.kind !== 'purchase' || !t.deletedAt);
   const copies = data.copies.map(c => cardCopySchema.parse(c)).filter(c => !c.removedFromImport && !c.removedFromPurchase);
   const lines = data.saleLines.map(l => saleLineSchema.parse(l));
   ownedUnique(data.ownerUid, transactions); ownedUnique(data.ownerUid, copies); ownedUnique(data.ownerUid, lines);
+  const archived = [...(data.archivedCopies ?? []), ...data.copies.filter(c => c.removedFromImport || c.removedFromPurchase)].map(c => cardCopySchema.parse(c));
+  if (archived.some(c => c.ownerUid !== data.ownerUid || (!c.removedFromImport && !c.removedFromPurchase))) throw Error('Invalid archived copy');
+  const archivedById = new Map(archived.map(c => [c.id,c]));
+  const reversedSales = new Set(transactions.flatMap(t => t.kind === 'sale' && t.reversedAt ? [t.id] : []));
   const byCopy = new Map(copies.map(c => [c.id, c]));
   const catalog = new Map(data.catalog.map(c => [c.id, c]));
   if (catalog.size !== data.catalog.length) throw Error('Duplicate catalog identity');
@@ -47,7 +52,7 @@ export function selectHistory(data: HistoryData): readonly HistoryRow[] {
     const list = purchases.get(id) ?? []; list.push(copy); purchases.set(id, list);
   }
   for (const line of lines) {
-    const copy = byCopy.get(line.copyId);
+    const copy = byCopy.get(line.copyId) ?? (reversedSales.has(line.transactionId) ? archivedById.get(line.copyId) : undefined);
     if (!copy) throw Error('Missing sale copy');
     const list = sold.get(line.transactionId) ?? [];
     if (list.some(c => c.id === copy.id)) throw Error('Duplicate sale copy');

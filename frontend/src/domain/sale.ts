@@ -22,7 +22,7 @@ export function newSaleDraft(): SaleDraft {
 export function eligibleSaleCopies(owner: string, copies: readonly CardCopy[]) {
   const parsed = copies.map(c => cardCopySchema.parse(c));
   if (parsed.some(c => c.ownerUid !== owner) || new Set(parsed.map(c => c.id)).size !== parsed.length) throw Error('Foreign or duplicate copies');
-  return parsed.filter(c => c.disposition === 'held' && c.possession === 'received');
+  return parsed.filter(c => c.disposition === 'held' && c.possession === 'received' && !c.removedFromPurchase && !c.removedFromImport);
 }
 const costsOf = (copy: CardCopy): Cost[] => [copy.cardCost, copy.shippingCost, copy.taxCost, copy.feeCost];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -167,7 +167,7 @@ export function selectSaleDetails(data: HistoryData, id: string) {
   const lines = data.saleLines.filter(l => l.transactionId === id);
   const catalog = new Map(data.catalog.map(c => [c.id,c]));
   const copies = lines.map(line => {
-    const copy = data.copies.find(c => c.id === line.copyId)!;
+    const copy = (data.copies.find(c => c.id === line.copyId) ?? (sale.reversedAt ? data.archivedCopies?.find(c => c.id === line.copyId) : undefined))!;
     const basis = costBasis(line.basisCosts ?? costsOf(copy), sale.currency);
     const amount = (cost: Cost): Metric => cost.status === 'exact' || cost.status === 'estimated' ? { status: cost.status, ...cost.value } : { status: 'unavailable', reason: 'Unallocated sale amount' };
     const net = realizedProfit(amount(line.proceeds), amount(line.expenses));

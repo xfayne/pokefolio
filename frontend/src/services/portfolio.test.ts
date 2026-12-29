@@ -248,3 +248,41 @@ it('edits a received purchase and adds a received copy without changing existing
   await commitPortfolio(db,'owner',edit);
   for(const id of [...draft.cards.map(c=>c.id),'received-extra']) expect(state.store.get('users/owner/copies/'+id)).toMatchObject({record:{possession:'received',shippingCost:{value:{minor:100}}}});
 });
+
+import { purchaseDeletionCommit, activePortfolioRecords } from '@/domain/purchase-deletion';
+it.each([undefined,false,true])('deletes purchases atomically and restores Wishlist according to preference %s',async restore=>{
+  const seed=createPurchaseDraft(true);
+  const first=seed.cards[0]!;
+  if(first.catalog.kind!=='identified') throw Error('Expected card');
+  const id=first.catalog.cardId;
+  const draft={...seed,trackingNumber:'TEST-DELETE',cards:[first,{...first,id:'second-copy'}]};
+  const created=purchaseCommit('owner',draft,'2026-11-21T00:00:00Z');
+  await commitPortfolio(db,'owner',created);
+  if(restore!==undefined) state.store.set(purchasePrefs,{autoFulfillWishlist:false,returnCardsOnDeletion:restore});
+  state.store.set(wishlistPath,{schemaVersion:1,ownerUid:'owner',revision:7,ids:'neo2-13;basep-9'});
+  const pockets=[{kind:'empty',token:'gap'},{kind:'copy',copyId:first.id},{kind:'copy',copyId:'second-copy'},{kind:'copy',copyId:'unrelated'}];
+  state.store.set(binderPath,{schemaVersion:1,ownerUid:'owner',revision:9,pockets:JSON.stringify(pockets),includeWish:true});
+  const deletion=purchaseDeletionCommit('owner',draft.id,created.creates,'2026-11-22T00:00:00Z');
+  await commitPortfolio(db,'owner',deletion);
+  expect(state.store.get('users/owner/transactions/'+draft.id)).toMatchObject({record:{deletedAt:'2026-11-22T00:00:00Z'}});
+  expect(state.store.get('users/owner/copies/'+first.id)).toMatchObject({record:{removedFromPurchase:true}});
+  const wishlist=state.store.get(wishlistPath);
+  expect(wishlist).toMatchObject({ids:restore===false?'neo2-13;basep-9':'neo2-13;basep-9;'+id});
+  const binder=state.store.get(binderPath) as {pockets:string};
+  expect(JSON.parse(binder.pockets)).toMatchObject([pockets[0],restore===false?{kind:'empty'}:{kind:'wish',cardId:id},{kind:'empty'},pockets[3]]);
+  const saved=new Map(state.store);
+  await commitPortfolio(db,'owner',deletion);
+  expect(state.store).toEqual(saved);
+  const projected=activePortfolioRecords(created.creates.map(e=>deletion.updates.find(u=>u.before.collection===e.collection&&u.before.record.id===e.record.id)?.after??e));
+  expect(projected.some(e=>e.collection==='transactions'||e.collection==='shipments'||e.collection==='memberships')).toBe(false);
+});
+it('rejects stale deletion after receipt, leaving organization unchanged',async()=>{
+  const draft=createPurchaseDraft(true);
+  const created=purchaseCommit('owner',draft,'2026-11-21T00:00:00Z');
+  await commitPortfolio(db,'owner',created);
+  const deletion=purchaseDeletionCommit('owner',draft.id,created.creates,'2026-11-22T00:00:00Z');
+  await commitPortfolio(db,'owner',receivePurchase('owner',draft.id,created.creates,'2026-11-21T01:00:00Z')[0]!);
+  const saved=new Map(state.store);
+  await expect(commitPortfolio(db,'owner',deletion)).rejects.toThrow('Record changed');
+  expect(state.store).toEqual(saved);
+});
