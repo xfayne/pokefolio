@@ -66,6 +66,9 @@ export function activePortfolioRecords(records:readonly PortfolioRecord[]):Portf
   const deleted=new Set(records.flatMap(e=>e.collection==='transactions'&&e.record.kind==='purchase'&&e.record.deletedAt?[e.record.id]:[]));
   if(!deleted.size) return [...records];
   const deletedCopies=new Set(records.flatMap(e=>e.collection==='copies'&&e.record.acquisition.kind==='purchase'&&deleted.has(e.record.acquisition.transactionId)?[e.record.id]:[]));
+  // Parallel collection reads may briefly straddle a deletion commit. Fail closed
+  // rather than displaying a partially deleted purchase or accepting stale writes.
+  if(records.some(e=>e.collection==='copies'&&deletedCopies.has(e.record.id)&&!e.record.removedFromPurchase&&!e.record.removedFromImport)) throw Error('Purchase deletion snapshot is incomplete. Reload the portfolio.');
   const affectedShipments=new Set<string>(), retainedShipments=new Set<string>();
   for(const e of records) if(e.collection==='memberships') {
     if((e.record.transactionId&&deleted.has(e.record.transactionId))||deletedCopies.has(e.record.copyId)) affectedShipments.add(e.record.shipmentId);

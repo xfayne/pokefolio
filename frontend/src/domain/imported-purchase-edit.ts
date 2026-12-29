@@ -21,7 +21,7 @@ export type ImportedPurchaseEditDraft = Readonly<{
 
 function purchaseEntries(records: readonly PortfolioRecord[], id: string) {
   const purchase = records.find(e => e.collection === 'transactions' && e.record.id === id);
-  if (!purchase || purchase.collection !== 'transactions' || purchase.record.kind !== 'purchase' || !('origin' in purchase.record))
+  if (!purchase || purchase.collection !== 'transactions' || purchase.record.kind !== 'purchase' || purchase.record.deletedAt || !('origin' in purchase.record))
     throw Error('Imported purchase unavailable');
   const copies = records.filter(e => e.collection === 'copies' && e.record.acquisition.kind === 'purchase' &&
     e.record.acquisition.transactionId === id && !e.record.removedFromImport);

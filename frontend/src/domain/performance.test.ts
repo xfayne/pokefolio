@@ -115,3 +115,11 @@ it('includes recorded imported costs without relaxing profit basis or historical
  expect(selectPerformance({...input([dated]),fx}).knownCost.minor).toBe(2000);
  expect(selectPerformance({...input([{...euro,acquiredOn:unknown}]),fx}).knownCost.minor).toBeNull();
 });
+
+it('excludes logically removed copies from dashboard holdings, pending counts and history charts',()=>{
+ const removed:CardCopy={...current,removedFromPurchase:true};
+ const pending:CardCopy={...removed,id:'deleted-pending',possession:'pending'};
+ const result=selectPerformance(input([removed,pending]));
+ expect(result.value.minor).toBe(0);expect(result.knownCost.minor).toBe(0);
+ expect(result.pending).toBe(0);expect(result.holdings).toHaveLength(0);expect(result.points).toHaveLength(0);
+});

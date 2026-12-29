@@ -1,0 +1,27 @@
+import {render,screen,within,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {expect,it,vi} from 'vitest';
+import type {PortfolioRecord} from '@/domain/persistence';
+import {purchaseCommit} from '@/domain/purchase-commit';
+import {createPurchaseDraft} from './purchase-draft-seed';
+import '@/lib/i18n';
+const state=vi.hoisted(()=>({records:[] as PortfolioRecord[],save:vi.fn(),navigate:vi.fn()}));
+vi.mock('@/hooks/use-portfolio',()=>({usePortfolio:()=>({owner:'owner',records:state.records,save:state.save})}));
+vi.mock('react-router',()=>({useNavigate:()=>state.navigate}));
+import {PurchaseDeleteAction} from './purchase-delete-action';
+it('requires confirmation with no duplicate Wishlist switch, then saves and returns to History',async()=>{
+ const draft=createPurchaseDraft(true);
+ state.records=purchaseCommit('owner',draft,'2026-11-21T00:00:00Z').creates;
+ state.save.mockResolvedValue(undefined);
+ render(<PurchaseDeleteAction id={draft.id}/>);
+ await userEvent.click(screen.getByRole('button',{name:'Delete purchase'}));
+ let dialog=screen.getByRole('dialog');
+ expect(within(dialog).queryByRole('switch')).not.toBeInTheDocument();
+ await userEvent.click(within(dialog).getByRole('button',{name:'Cancel'}));
+ expect(state.save).not.toHaveBeenCalled();
+ await userEvent.click(screen.getByRole('button',{name:'Delete purchase'}));
+ dialog=screen.getByRole('dialog');
+ await userEvent.click(within(dialog).getByRole('button',{name:'Delete purchase'}));
+ await waitFor(()=>expect(state.navigate).toHaveBeenCalledWith('/transactions/history',{replace:true}));
+ expect(state.save).toHaveBeenCalledOnce();
+});

@@ -67,6 +67,8 @@ export async function commitPortfolio(
   const receiptCommand = validateReceiptCommit(command);
   const saleCommand = receiptCommand ? false : validateSaleCommit(owner, command);
   const deleting = validatePurchaseDeletion(command);
+  if (!deleting && command.updates.some(u=>u.before.collection==='transactions'&&u.before.record.kind==='purchase'&&u.before.record.deletedAt)) throw Error('Deleted purchases cannot be edited');
+  if (command.creates.some(e=>e.collection==='transactions'&&e.record.kind==='purchase'&&e.record.deletedAt)) throw Error('Cannot create a deleted purchase');
   const importedEdit = !deleting && validateImportedPurchaseEdit(command);
   // New financial records must describe complete purchases, not orphan copies.
   const writes = [...command.creates, ...command.updates.map(u => u.after)];

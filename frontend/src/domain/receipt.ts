@@ -20,7 +20,7 @@ export function updateShipment(before: Shipment, patch: Partial<Shipment>, at: s
 // 20-audit rules limit. Already received copies are skipped on recovery/retry.
 export function receivePurchase(owner: string, id: string, records: readonly PortfolioRecord[], at: string): PortfolioCommit[] {
   const purchase = records.find(e => e.collection === 'transactions' && e.record.id === id);
-  if (!purchase || purchase.record.ownerUid !== owner || purchase.collection !== 'transactions' || purchase.record.kind !== 'purchase') throw Error('Purchase unavailable');
+  if (!purchase || purchase.record.ownerUid !== owner || purchase.collection !== 'transactions' || purchase.record.kind !== 'purchase' || purchase.record.deletedAt) throw Error('Purchase unavailable');
   const copies = records.filter(e => e.collection === 'copies' && !e.record.removedFromImport && !e.record.removedFromPurchase && e.record.acquisition.kind === 'purchase' && e.record.acquisition.transactionId === id);
   if (!copies.length) throw Error('Purchase has no copies');
   if (copies.some(e => e.collection === 'copies' && e.record.possession === 'unknown')) throw Error('Unknown possession requires an inventory correction');
